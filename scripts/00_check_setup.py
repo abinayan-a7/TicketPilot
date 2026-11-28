@@ -43,4 +43,4 @@ try:
 except APIError as e:
     sys.exit(f"✗ Model '{model}' failed: {e}")
 print(f"\n✓ {model} replied: {reply.choices[0].message.content!r}")
-print("All set. Next: python scripts/01_first_tool_call.py")
+
