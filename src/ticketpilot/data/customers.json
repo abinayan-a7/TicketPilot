@@ -1,0 +1,42 @@
+[
+  {
+    "customer_id": "C-001",
+    "company": "Coromandel BlowPack Pvt Ltd",
+    "contact_name": "R. Priya",
+    "email": "procurement@blowpack.example",
+    "country": "India",
+    "account_tier": "Key account",
+    "account_manager": "Dilan Perera",
+    "order_ids": ["SO-10421", "SO-10424"]
+  },
+  {
+    "customer_id": "C-002",
+    "company": "Klang Moulders Sdn Bhd",
+    "contact_name": "Aiman Hakim",
+    "email": "purchasing@klangmoulders.example",
+    "country": "Malaysia",
+    "account_tier": "Standard",
+    "account_manager": "Sara Lim",
+    "order_ids": ["SO-10422", "SO-10426"]
+  },
+  {
+    "customer_id": "C-003",
+    "company": "Ceylon Bottling Co.",
+    "contact_name": "N. Fernando",
+    "email": "supply@ceylonbottling.example",
+    "country": "Sri Lanka",
+    "account_tier": "Key account",
+    "account_manager": "Dilan Perera",
+    "order_ids": ["SO-10423"]
+  },
+  {
+    "customer_id": "C-004",
+    "company": "Deccan Appliance Components",
+    "contact_name": "Amit Kulkarni",
+    "email": "stores@deccanparts.example",
+    "country": "India",
+    "account_tier": "Standard",
+    "account_manager": "Sara Lim",
+    "order_ids": ["SO-10425"]
+  }
+]
