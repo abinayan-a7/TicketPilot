@@ -1,0 +1,26 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# --- Tools ---
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# --- Runtime output ---
+traces/
+logs/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
