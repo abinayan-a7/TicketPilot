@@ -85,21 +85,7 @@ def run_agent(
     max_steps: int = 5,
     tracer: Tracer | None = None,
 ) -> AgentResult:
-    """Run the tool-calling loop for one customer message.
-
-    The loop (sketch it on paper before you write code):
-
-        messages = [system prompt, user message]
-        repeat at most `max_steps` times:
-            reply = llm.chat(messages, schemas)
-            append reply to messages
-            if reply has no tool_calls:
-                -> the model has answered. Return it.
-            for each tool call in the reply:
-                run it with execute_tool_call(...)
-                append a {"role": "tool", ...} message with the result
-        if the loop runs out, the model never stopped asking for tools -> give up safely
-    """
+    """Run the tool-calling loop for one customer message."""
     registry = REGISTRY if registry is None else registry
     tracer = tracer or Tracer()
     schemas = tool_schemas(registry)
@@ -111,20 +97,48 @@ def run_agent(
     records: list[ToolCallRecord] = []
     tracer.log("user", content=user_message)
 
-    # TODO(you): write the loop described in the docstring. Hints:
-    #   - `for step in range(1, max_steps + 1):`
-    #   - a reply looks like {"role": "assistant", "content": "...", "tool_calls": [...]};
-    #     "tool_calls" may be missing entirely -> use reply.get("tool_calls") or []
-    #   - each call looks like {"id": "...", "function": {"name": "...", "arguments": "<JSON string>"}}
-    #   - execute_tool_call(name, raw_arguments, registry) returns (args, result) and never raises
-    #   - the tool message must carry the id of the call it answers:
-    #         {"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result)}
-    #   - append ToolCallRecord(name, args, result) to `records` for every call (tests and evals read these)
-    #   - log as you go so you can watch the flow in the terminal:
-    #         tracer.log("tool_call", name=..., raw_arguments=...)
-    #         tracer.log("tool_result", name=..., result=...)
-    #         tracer.log("final", answer=...)
-    #   - success:  return AgentResult(answer=..., messages=messages, tool_calls=records, steps=step)
-    #   - after the loop: log "final" with hit_step_limit=True and return an AgentResult with a
-    #     polite fallback answer, steps=max_steps, hit_step_limit=True
-    raise NotImplementedError("TODO(you): implement the agent loop")
+    for step in range(1, max_steps + 1):
+        reply = llm.chat(messages, schemas)
+        messages.append(reply)
+
+        tool_calls = reply.get("tool_calls") or []
+        if not tool_calls:
+            answer = reply.get("content") or ""
+            tracer.log("final", answer=answer)
+            return AgentResult(
+                answer=answer,
+                messages=messages,
+                tool_calls=records,
+                steps=step,
+            )
+
+        for call in tool_calls:
+            fn = call.get("function", {})
+            name = fn.get("name", "")
+            raw_arguments = fn.get("arguments", "")
+
+            tracer.log("tool_call", name=name, raw_arguments=raw_arguments)
+            args, result = execute_tool_call(name, raw_arguments, registry)
+            tracer.log("tool_result", name=name, result=result)
+
+            records.append(ToolCallRecord(name=name, arguments=args, result=result))
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": call["id"],
+                    "content": json.dumps(result),
+                }
+            )
+
+    fallback = (
+        "I couldn't complete your request within the allowed number of steps. "
+        "Please try again or provide more specific order details."
+    )
+    tracer.log("final", answer=fallback, hit_step_limit=True)
+    return AgentResult(
+        answer=fallback,
+        messages=messages,
+        tool_calls=records,
+        steps=max_steps,
+        hit_step_limit=True,
+    )
