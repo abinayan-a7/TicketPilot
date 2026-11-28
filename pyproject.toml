@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ticketpilot"
+version = "0.1.0"
+description = "AI support-ticket triage agent for a (fictional) B2B polymer resin supplier"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "openai>=1.30",       # standard chat-completions client; talks to Gemini's OpenAI-compatible endpoint
+    "pydantic>=2",        # validates tool arguments and generates tool JSON schemas
+    "python-dotenv>=1.0", # loads secrets from .env into environment variables
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ticketpilot = ["data/*.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
