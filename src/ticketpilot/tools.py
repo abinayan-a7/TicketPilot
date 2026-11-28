@@ -7,10 +7,10 @@ the model sees and the validation we run cannot get out of sync.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
-
 from pydantic import BaseModel, Field
 
 DATA_DIR = Path(__file__).parent / "data"
@@ -25,39 +25,49 @@ def load_records(filename: str, key: str) -> dict[str, dict[str, Any]]:
 ORDERS = load_records("orders.json", key="order_id")
 
 
-# =============================================================================
-# Tool 1: lookup_order_status
-# =============================================================================
-
-# TODO(you) 1/3: decide which order fields a CUSTOMER may see.
-#   Open data/orders.json and go through every field. Anything internal (credit terms,
-#   margin notes, production problems) must NEVER be returned. Whatever a tool returns
-#   goes to the model, and the model may repeat it to the customer.
-CUSTOMER_VISIBLE_FIELDS: tuple[str, ...] = ()
+CUSTOMER_VISIBLE_FIELDS: tuple[str, ...] = (
+    "grade",
+    "product",
+    "quantity_mt",
+    "packaging",
+    "incoterm",
+    "ship_date",
+    "carrier",
+    "tracking_ref",
+    "lot_no",
+    "status_note",
+    "status",
+    "eta",
+)
 
 
 def normalise_order_id(raw: str) -> str:
-    """Turn what a customer typed into our canonical ID format.
-
-    TODO(you) 2/3. Required behaviour (tests/test_tools.py checks it):
-        "SO-10421", "so-10421", "  SO-10421 ", "SO10421", "so 10421"  ->  "SO-10421"
-        anything that is not SO + digits: just trimmed and upper-cased, e.g. " a123 " -> "A123"
-    Hints: str.strip(), str.upper(), str.replace(); or the `re` module if you want to try it.
-    """
-    raise NotImplementedError("TODO(you): implement normalise_order_id")
+    cleaned = raw.strip().upper()
+    match = re.fullmatch(r"SO[-\s]?(\d+)", cleaned)
+    if match:
+        return f"SO-{match.group(1)}"
+    return cleaned
 
 
 def lookup_order_status(order_id: str) -> dict[str, Any]:
-    """Return the customer-visible status of an order, or a clear not-found result.
+    norm_id = normalise_order_id(order_id)
+    record = ORDERS.get(norm_id)
+    if record is None:
+        return {
+            "found": False,
+            "order_id": norm_id,
+            "error": "Order not found",
+        }
 
-    TODO(you) 3/3. Contract (tests/test_tools.py checks it):
-        found:     {"found": True,  "order_id": "SO-10421", <only CUSTOMER_VISIBLE_FIELDS>...}
-        not found: {"found": False, "order_id": "SO-99999", "error": "Order not found"}
-    Steps: normalise the ID -> look it up in ORDERS -> build the result dict.
-    Why return an error dict instead of raising an exception? Think about it, you'll
-    explain it in the README.
-    """
-    raise NotImplementedError("TODO(you): implement lookup_order_status")
+    result: dict[str, Any] = {
+        "found": True,
+        "order_id": norm_id,
+    }
+
+    for field in CUSTOMER_VISIBLE_FIELDS:
+        if field in record:
+            result[field] = record[field]
+    return result
 
 
 class LookupOrderStatusArgs(BaseModel):
