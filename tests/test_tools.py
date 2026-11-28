@@ -4,7 +4,7 @@ Run just these:  pytest tests/test_tools.py -v
 """
 import pytest
 
-from ticketpilot.tools import lookup_order_status, normalise_order_id, tool_schemas
+from ticketpilot.tools import lookup_customer, lookup_order_status, normalise_order_id, tool_schemas
 
 
 # --- normalise_order_id -------------------------------------------------------
@@ -41,10 +41,33 @@ def test_internal_notes_never_reach_the_model(order_id):
     assert r["status"]  # ...while the useful fields are still there
 
 
+# --- lookup_customer ----------------------------------------------------------
+def test_known_customer_returns_account_and_orders():
+    r = lookup_customer("procurement@blowpack.example")
+    assert r["found"] is True
+    assert r["company"] == "Coromandel BlowPack Pvt Ltd"
+    assert r["order_ids"] == ["SO-10421", "SO-10424"]
+
+
+def test_lookup_customer_normalises_email():
+    r = lookup_customer("  PROCUREMENT@BLOWPACK.EXAMPLE ")
+    assert r["found"] is True
+    assert r["customer_id"] == "C-001"
+
+
+def test_unknown_customer_is_clear_not_found():
+    assert lookup_customer("nobody@unknown.example") == {
+        "found": False,
+        "email": "nobody@unknown.example",
+        "error": "Customer not found",
+    }
+
+
 # --- schema the model sees ----------------------------------------------------
 def test_schema_shape():
-    (schema,) = tool_schemas()
-    fn = schema["function"]
-    assert fn["name"] == "lookup_order_status"
-    assert fn["parameters"]["required"] == ["order_id"]
-    assert "title" not in fn["parameters"]
+    by_name = {s["function"]["name"]: s["function"] for s in tool_schemas()}
+    assert set(by_name) == {"lookup_order_status", "lookup_customer"}
+    assert by_name["lookup_order_status"]["parameters"]["required"] == ["order_id"]
+    assert by_name["lookup_customer"]["parameters"]["required"] == ["email"]
+    for fn in by_name.values():
+        assert "title" not in fn["parameters"]

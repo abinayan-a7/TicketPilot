@@ -23,6 +23,7 @@ def load_records(filename: str, key: str) -> dict[str, dict[str, Any]]:
 
 
 ORDERS = load_records("orders.json", key="order_id")
+CUSTOMERS = load_records("customers.json", key="email")
 
 
 CUSTOMER_VISIBLE_FIELDS: tuple[str, ...] = (
@@ -77,15 +78,26 @@ class LookupOrderStatusArgs(BaseModel):
     )
 
 
-# =============================================================================
-# Tool 2 (stretch goal): lookup_customer(email)
-# =============================================================================
-# Once tools 1 and the agent loop work:
-#   1. CUSTOMERS = load_records("customers.json", key="email")
-#   2. write lookup_customer(email) following the same found / not-found contract
-#   3. write a LookupCustomerArgs model
-#   4. register it in REGISTRY below
-#   5. un-skip test_chains_customer_then_order in tests/test_agent.py
+def lookup_customer(email: str) -> dict[str, Any]:
+    key = email.strip().lower()
+    customer = CUSTOMERS.get(key)
+    if customer is None:
+        return {
+            "found": False,
+            "email": key,
+            "error": "Customer not found",
+        }
+    return {
+        "found": True,
+        **customer,
+    }
+
+
+class LookupCustomerArgs(BaseModel):
+    email: str = Field(
+        min_length=3,
+        description="Customer email address, e.g. 'procurement@blowpack.example'.",
+    )
 
 
 # =============================================================================
@@ -108,6 +120,15 @@ REGISTRY: dict[str, Tool] = {
         ),
         args_model=LookupOrderStatusArgs,
         func=lookup_order_status,
+    ),
+    "lookup_customer": Tool(
+        name="lookup_customer",
+        description=(
+            "Look up a B2B customer account by email address to find their company details, "
+            "account manager, and list of sales order IDs."
+        ),
+        args_model=LookupCustomerArgs,
+        func=lookup_customer,
     ),
 }
 

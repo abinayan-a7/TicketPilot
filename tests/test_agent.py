@@ -92,8 +92,15 @@ def test_tool_results_are_valid_json_strings():
     json.loads(tool_messages(llm.seen[1])[0]["content"])  # raises if not valid JSON
 
 
-@pytest.mark.skip(reason="Stretch goal: add lookup_customer, then write this test")
 def test_chains_customer_then_order():
-    # Script the fake model: lookup_customer -> lookup_order_status -> final text.
-    # Assert both tools ran, in that order, and the final answer was returned.
-    ...
+    llm = FakeLLM(
+        [
+            tool_reply("lookup_customer", {"email": "procurement@blowpack.example"}, call_id="c1"),
+            tool_reply("lookup_order_status", {"order_id": "SO-10421"}, call_id="c2"),
+            text_reply("Your order SO-10421 has shipped."),
+        ]
+    )
+    result = run_agent("I'm procurement@blowpack.example, where is our order?", llm)
+    assert [c.name for c in result.tool_calls] == ["lookup_customer", "lookup_order_status"]
+    assert result.steps == 3
+    assert result.answer == "Your order SO-10421 has shipped."
