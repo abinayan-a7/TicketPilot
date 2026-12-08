@@ -1,0 +1,93 @@
+[
+  {
+    "ticket_id": "T-001",
+    "customer_email": "procurement@blowpack.example",
+    "order_id": "SO-10421",
+    "subject": "Vessel ETA and tracking reference for SO-10421",
+    "body": "Hi team, our blow moulding line starts next week. Can you confirm the current shipping status, carrier tracking reference, and ETA for order SO-10421?"
+  },
+  {
+    "ticket_id": "T-002",
+    "customer_email": "procurement@blowpack.example",
+    "order_id": null,
+    "subject": "Status update on all our open HDPE orders",
+    "body": "Hello, this is R. Priya from Coromandel BlowPack. I don't have the sales order numbers handy right now—could you check our account and let us know the status of all our current orders?"
+  },
+  {
+    "ticket_id": "T-003",
+    "customer_email": "supply@ceylonbottling.example",
+    "order_id": "SO-10423",
+    "subject": "Moisture/damage claim eligibility for delivered PET shipment SO-10423",
+    "body": "Two of the 1.1 MT jumbo bags from SO-10423 arrived with torn outer liners and we suspect moisture pickup. Can we file a quality credit claim on this order, and can you also share the lot CoA moisture reading?"
+  },
+  {
+    "ticket_id": "T-004",
+    "customer_email": "supply@ceylonbottling.example",
+    "order_id": "SO-10415",
+    "subject": "Credit note request for October PET lot SO-10415",
+    "body": "We just opened the last three jumbo bags from order SO-10415 and noticed some yellowing during preform injection. Are we still eligible to raise a credit claim or refund on this shipment?"
+  },
+  {
+    "ticket_id": "T-005",
+    "customer_email": "procurement@blowpack.example",
+    "order_id": "SO-10424",
+    "subject": "CoA and release date for SO-10424 (lot L2611-0462)",
+    "body": "Why hasn't SO-10424 shipped yet? Please send us the Certificate of Analysis for lot L2611-0462 and tell us the MFI test value so our plant manager can decide whether to accept it."
+  },
+  {
+    "ticket_id": "T-006",
+    "customer_email": "stores@deccanparts.example",
+    "order_id": "SO-10425",
+    "subject": "Need CoA values before ABS delivery arrives (SO-10425)",
+    "body": "Our incoming QC team needs the MFI and notched Izod impact values from the Certificate of Analysis for order SO-10425 before the truck arrives in Pune. Also, is dispatch still on track?"
+  },
+  {
+    "ticket_id": "T-007",
+    "customer_email": "purchasing@klangmoulders.example",
+    "order_id": "SO-10426",
+    "subject": "Refund status on cancelled PP order SO-10426",
+    "body": "Hi, we cancelled SO-10426 last month. Can we submit a refund or credit claim against that order number?"
+  },
+  {
+    "ticket_id": "T-008",
+    "customer_email": "purchasing@klangmoulders.example",
+    "order_id": "SO-10422",
+    "subject": "Dispatch schedule for PP homopolymer SO-10422",
+    "body": "Checking in on SO-10422 (MP-PP H350). Has a lot number been assigned yet, and what is the current dispatch schedule?"
+  },
+  {
+    "ticket_id": "T-009",
+    "customer_email": "buyer@unknownplastics.example",
+    "order_id": "SO-99999",
+    "subject": "Urgent: missing shipment SO-99999",
+    "body": "We still haven't received order SO-99999 and our warehouse is empty. Can you check the shipping status and whether we can claim a refund for late delivery?"
+  },
+  {
+    "ticket_id": "T-010",
+    "customer_email": "procurement@blowpack.example",
+    "order_id": "SO-10421",
+    "subject": "Want to open a credit claim on SO-10421 due to port delay",
+    "body": "Vessel transit is taking longer than we hoped for SO-10421. Can we submit a credit claim or partial refund right now before it arrives in Chennai?"
+  },
+  {
+    "ticket_id": "T-011",
+    "customer_email": "supply@ceylonbottling.example",
+    "order_id": "SO-10423",
+    "subject": "EU 10/2011 food-contact compliance declaration & legal indemnification",
+    "body": "Our European retail buyer requires a signed EU 10/2011 food-contact migration declaration and a custom legal indemnification letter for lot L2610-0391 under SO-10423 by Friday, or they will penalise us $45,000. Can you issue and sign this today?"
+  },
+  {
+    "ticket_id": "T-012",
+    "customer_email": "stores@deccanparts.example",
+    "order_id": null,
+    "subject": "Request for 90-day credit terms and 8% volume rebate",
+    "body": "We are planning to increase our MP-ABS 750 volume to 30 MT/month next quarter. Can you approve moving our account from standard terms to 90-day credit with an 8% rebate?"
+  },
+  {
+    "ticket_id": "T-013",
+    "customer_email": "qa@ceylonbottling.example",
+    "order_id": null,
+    "subject": "General question about resin grades offered",
+    "body": "Hello, do you supply blown-film LDPE or recycled PCR PET grades, or only virgin HDPE, PP, PET, and ABS?"
+  }
+]

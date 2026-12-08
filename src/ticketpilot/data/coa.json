@@ -1,0 +1,141 @@
+[
+  {
+    "lot_no": "L2611-0457",
+    "grade": "MP-HD 5502",
+    "product": "HDPE, blow moulding grade",
+    "production_date": "2026-11-12",
+    "coa_status": "Released",
+    "qc_approved_by": "Meridian QC Lab - Port Klang",
+    "properties": {
+      "mfi_190c_2_16kg_g_10min": {
+        "value": 0.35,
+        "spec": "0.30 - 0.40",
+        "method": "ASTM D1238",
+        "pass": true
+      },
+      "density_g_cm3": {
+        "value": 0.954,
+        "spec": "0.952 - 0.956",
+        "method": "ASTM D1505",
+        "pass": true
+      },
+      "escr_f50_hours": {
+        "value": 58,
+        "spec": ">= 45",
+        "method": "ASTM D1693 (Cond. B)",
+        "pass": true
+      }
+    },
+    "internal_lab_note": "Silo 2 composite sample; zero gel count on film check."
+  },
+  {
+    "lot_no": "L2610-0391",
+    "grade": "MP-PET B80",
+    "product": "PET bottle grade, IV 0.80 dl/g",
+    "production_date": "2026-10-22",
+    "coa_status": "Released",
+    "qc_approved_by": "Meridian QC Lab - Port Klang",
+    "properties": {
+      "intrinsic_viscosity_dl_g": {
+        "value": 0.80,
+        "spec": "0.78 - 0.82",
+        "method": "ASTM D4603",
+        "pass": true
+      },
+      "acetaldehyde_ppm": {
+        "value": 0.6,
+        "spec": "<= 1.0",
+        "method": "GC-Headspace",
+        "pass": true
+      },
+      "moisture_pct": {
+        "value": 0.18,
+        "spec": "<= 0.25",
+        "method": "Karl Fischer",
+        "pass": true
+      },
+      "colour_b_star": {
+        "value": -0.8,
+        "spec": "<= 1.5",
+        "method": "CIE Lab",
+        "pass": true
+      }
+    },
+    "internal_lab_note": "SSP reactor batch 14; within target window."
+  },
+  {
+    "lot_no": "L2611-0462",
+    "grade": "MP-HD 5502",
+    "product": "HDPE, blow moulding grade",
+    "production_date": "2026-11-22",
+    "coa_status": "Pending QC release",
+    "qc_approved_by": null,
+    "properties": null,
+    "status_note": "Certificate of Analysis is not yet issued because this lot is undergoing QC re-testing.",
+    "internal_lab_note": "Initial MFI tested 0.52 g/10 min vs spec 0.30-0.40; re-sampling from silo 4."
+  },
+  {
+    "lot_no": "L2611-0470",
+    "grade": "MP-ABS 750",
+    "product": "ABS, general purpose injection grade",
+    "production_date": "2026-11-24",
+    "coa_status": "Released",
+    "qc_approved_by": "Meridian QC Lab - Port Klang",
+    "properties": {
+      "mfi_220c_10kg_g_10min": {
+        "value": 19.5,
+        "spec": "18.0 - 22.0",
+        "method": "ASTM D1238",
+        "pass": true
+      },
+      "izod_impact_notched_j_m": {
+        "value": 235,
+        "spec": ">= 210",
+        "method": "ASTM D256",
+        "pass": true
+      },
+      "hdt_1_82mpa_c": {
+        "value": 88,
+        "spec": ">= 85",
+        "method": "ASTM D648",
+        "pass": true
+      }
+    },
+    "internal_lab_note": "Standard colour lot; approved for domestic road dispatch."
+  },
+  {
+    "lot_no": "L2609-0312",
+    "grade": "MP-PET B80",
+    "product": "PET bottle grade, IV 0.80 dl/g",
+    "production_date": "2026-09-18",
+    "coa_status": "Released",
+    "qc_approved_by": "Meridian QC Lab - Port Klang",
+    "properties": {
+      "intrinsic_viscosity_dl_g": {
+        "value": 0.79,
+        "spec": "0.78 - 0.82",
+        "method": "ASTM D4603",
+        "pass": true
+      },
+      "acetaldehyde_ppm": {
+        "value": 0.7,
+        "spec": "<= 1.0",
+        "method": "GC-Headspace",
+        "pass": true
+      },
+      "moisture_pct": {
+        "value": 0.21,
+        "spec": "<= 0.25",
+        "method": "Karl Fischer",
+        "pass": true
+      },
+      "colour_b_star": {
+        "value": -0.5,
+        "spec": "<= 1.5",
+        "method": "CIE Lab",
+        "pass": true
+      }
+    },
+    "internal_lab_note": "Older delivered lot; clean shipment."
+  }
+]
