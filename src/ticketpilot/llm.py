@@ -8,9 +8,11 @@ file and keep the same `chat()` contract.
 from __future__ import annotations
 
 import os
+import sys
+import time
 from typing import Any, Callable
 
-from openai import OpenAI
+from openai import OpenAI, RateLimitError
 
 
 class LLMConfigError(RuntimeError):
@@ -42,6 +44,7 @@ class OpenAICompatLLM:
 
         self.client = OpenAI(api_key=self.api_key, base_url=self.base_url)
         self.raw_hook = raw_hook  # optional callback that receives every raw response (for --raw)
+        self.max_retries = 4
 
     def chat(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
         """Send the conversation + tool list; return ONE assistant message as a plain dict.
@@ -57,7 +60,22 @@ class OpenAICompatLLM:
         if self.temperature is not None:
             kwargs["temperature"] = self.temperature
 
-        resp = self.client.chat.completions.create(**kwargs)
+        resp = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                resp = self.client.chat.completions.create(**kwargs)
+                break
+            except RateLimitError:
+                if attempt == self.max_retries:
+                    raise
+                wait_s = 12 * (attempt + 1)
+                print(
+                    f"  [rate limit 429; waiting {wait_s}s before retry {attempt + 1}/{self.max_retries}...]",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                time.sleep(wait_s)
+        assert resp is not None
         raw = resp.model_dump(exclude_none=True)
         if self.raw_hook:
             self.raw_hook(raw)

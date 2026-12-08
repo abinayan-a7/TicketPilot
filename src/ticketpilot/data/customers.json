@@ -27,7 +27,7 @@
     "country": "Sri Lanka",
     "account_tier": "Key account",
     "account_manager": "Dilan Perera",
-    "order_ids": ["SO-10423"]
+    "order_ids": ["SO-10415", "SO-10423"]
   },
   {
     "customer_id": "C-004",

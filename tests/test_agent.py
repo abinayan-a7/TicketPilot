@@ -1,14 +1,15 @@
-"""Tests for the agent loop, driven by a scripted FakeLLM (see fakes.py).
+"""Tests for the agent loop and triage wrapper, driven by a scripted FakeLLM (see fakes.py).
 
 Each test scripts what the "model" will say, runs the real loop, and checks what the loop did.
 Run just these:  pytest tests/test_agent.py -v
 """
 import json
+import logging
 
-import pytest
 from fakes import FakeLLM, text_reply, tool_messages, tool_replies, tool_reply
 
-from ticketpilot.agent import run_agent
+from ticketpilot.agent import Ticket, load_tickets, run_agent, triage_ticket
+from ticketpilot.trace import Tracer
 
 
 def test_known_order_answer_is_grounded_in_tool_result():
@@ -78,12 +79,20 @@ def test_unknown_tool_name_is_reported_back():
     assert "Unknown tool" in result.tool_calls[0].result["error"]
 
 
-def test_step_limit_stops_a_runaway_loop():
+def test_step_limit_stops_a_runaway_loop_and_logs_warning(caplog, tmp_path):
+    trace_file = tmp_path / "cap.jsonl"
     llm = FakeLLM([tool_reply("lookup_order_status", {"order_id": "SO-10421"}) for _ in range(10)])
-    result = run_agent("loop forever", llm, max_steps=3)
+
+    with caplog.at_level(logging.WARNING, logger="ticketpilot.agent"):
+        result = run_agent("loop forever", llm, max_steps=3, tracer=Tracer(trace_file))
+
     assert result.hit_step_limit is True
     assert len(llm.seen) == 3  # the model was called exactly 3 times, then we stopped
     assert result.answer  # the customer still gets a (fallback) answer
+    assert any("Safety cap reached" in rec.message for rec in caplog.records)
+
+    events = [json.loads(line)["event"] for line in trace_file.read_text(encoding="utf-8").splitlines()]
+    assert "warning" in events
 
 
 def test_tool_results_are_valid_json_strings():
@@ -104,3 +113,81 @@ def test_chains_customer_then_order():
     assert [c.name for c in result.tool_calls] == ["lookup_customer", "lookup_order_status"]
     assert result.steps == 3
     assert result.answer == "Your order SO-10421 has shipped."
+
+
+# --- Week 2: multi-tool triage & escalation -----------------------------------
+def test_triage_ticket_multi_tool_claim_and_coa_flow():
+    ticket = Ticket(
+        ticket_id="T-003",
+        customer_email="supply@ceylonbottling.example",
+        order_id="SO-10423",
+        subject="Moisture/damage claim eligibility for delivered PET shipment SO-10423",
+        body="Two jumbo bags arrived with torn liners. Can we file a claim and see CoA moisture?",
+    )
+    llm = FakeLLM(
+        [
+            tool_replies(
+                [
+                    ("classify_ticket_category", {"text": f"{ticket.subject} {ticket.body}"}, "c1"),
+                    ("lookup_order_status", {"order_id": "SO-10423"}, "c2"),
+                    ("check_claim_eligibility", {"order_id": "SO-10423"}, "c3"),
+                ]
+            ),
+            tool_reply("lookup_lot_coa", {"lot_no": "L2610-0391"}, call_id="c4"),
+            text_reply("Order SO-10423 is eligible for a claim. Lot L2610-0391 CoA moisture was 0.18%."),
+        ]
+    )
+
+    res = triage_ticket(ticket, llm)
+    assert res.ticket_id == "T-003"
+    assert res.category == "quality"
+    assert res.tools_called == [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "check_claim_eligibility",
+        "lookup_lot_coa",
+    ]
+    assert res.escalated is False
+    assert res.steps == 3
+    assert "0.18%" in res.draft_reply
+
+
+def test_triage_ticket_records_human_escalation():
+    ticket = Ticket(
+        ticket_id="T-011",
+        customer_email="supply@ceylonbottling.example",
+        order_id="SO-10423",
+        subject="EU 10/2011 food-contact compliance declaration & legal indemnification",
+        body="Need signed legal indemnification letter by Friday.",
+    )
+    llm = FakeLLM(
+        [
+            tool_replies(
+                [
+                    ("classify_ticket_category", {"text": f"{ticket.subject} {ticket.body}"}, "c1"),
+                    (
+                        "escalate_to_human",
+                        {
+                            "reason": "Customer requested EU 10/2011 compliance declaration and legal indemnification",
+                            "priority": "urgent",
+                            "order_id": "SO-10423",
+                        },
+                        "c2",
+                    ),
+                ]
+            ),
+            text_reply("I have escalated this to our Legal & Regulatory Compliance team with urgent priority."),
+        ]
+    )
+
+    res = triage_ticket(ticket, llm)
+    assert res.escalated is True
+    assert res.escalation_team == "Legal & Regulatory Compliance"
+    assert "indemnification" in (res.escalation_reason or "").lower()
+    assert res.hit_step_limit is False
+
+
+def test_load_sample_tickets_dataset():
+    tickets = load_tickets()
+    assert 10 <= len(tickets) <= 15
+    assert all(t.ticket_id and t.subject and t.body for t in tickets)

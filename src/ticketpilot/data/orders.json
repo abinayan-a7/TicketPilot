@@ -44,6 +44,7 @@
     "incoterm": "CIF Colombo",
     "status": "Delivered",
     "ship_date": "2026-10-30",
+    "delivery_date": "2026-11-18",
     "eta": "2026-11-18",
     "carrier": "MSC",
     "tracking_ref": "MSCU7712045",
@@ -100,5 +101,23 @@
     "tracking_ref": null,
     "status_note": "Cancelled at the customer's request on 2026-11-15.",
     "internal_note": "Cancelled because of the customer's cash-flow problems."
+  },
+  {
+    "order_id": "SO-10415",
+    "customer_id": "C-003",
+    "grade": "MP-PET B80",
+    "product": "PET bottle grade, IV 0.80 dl/g",
+    "lot_no": "L2609-0312",
+    "quantity_mt": 20.0,
+    "packaging": "1.1 MT jumbo bags",
+    "incoterm": "CIF Colombo",
+    "status": "Delivered",
+    "ship_date": "2026-09-24",
+    "delivery_date": "2026-10-12",
+    "eta": "2026-10-12",
+    "carrier": "MSC",
+    "tracking_ref": "MSCU6601892",
+    "status_note": "Delivered and signed for on 2026-10-12.",
+    "internal_note": "Customer accepted delivery with clean Bill of Lading."
   }
 ]
