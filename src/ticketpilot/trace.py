@@ -30,6 +30,8 @@ class Tracer:
             print(f"  -> model requests tool: {data['name']}({data['raw_arguments']})")
         elif event == "tool_result":
             print(f"  <- tool returned: {json.dumps(data['result'])}")
+        elif event == "warning":
+            print(f"  !! WARNING: {data['message']}")
         elif event == "final":
             note = "  [stopped: step limit reached]" if data.get("hit_step_limit") else ""
             print(f"\nTicketPilot: {data['answer']}{note}")
