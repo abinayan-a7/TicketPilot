@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
@@ -32,25 +33,53 @@ orders if they asked about order status.
    - If an order ID is not found and a customer email was provided, also call `lookup_customer` \
 to check whether their account exists under that email.
    - If the customer mentions a refund, credit note, damage claim, or quality claim, ALWAYS call \
-both `lookup_order_status` and `check_claim_eligibility` before replying.
+`lookup_order_status`, `check_claim_eligibility`, AND `search_policy_docs` before replying.
    - If the customer asks for a Certificate of Analysis (CoA) or lab test results (such as MFI, IV, \
 moisture, density, or Izod), call `lookup_lot_coa` with the lot number (call `lookup_order_status` \
 first if you need to look up the lot number).
+   - ALWAYS call `search_policy_docs` before drafting any reply that mentions a company policy, \
+refund/credit rule, deadline, required claim evidence, Incoterms or transit-delay rule, QC hold \
+disclosure rule, pre-drying/storage guideline, escalation boundary, or resin grade availability/spec.
 3. Escalation:
    - Call `escalate_to_human` whenever a customer asks for legal or regulatory compliance \
 declarations/indemnification, commercial pricing/rebate/credit-term changes, or anything you \
-cannot reliably resolve with the available tools.
-   - Still check any relevant customer, order, or CoA context first, and name the assigned team \
+cannot reliably resolve with the available tools (including policies not covered in our docs).
+   - Still check any relevant customer, order, policy, or CoA context first, and name the assigned team \
 (and account manager if known) clearly in your reply.
 
+Citations and policy grounding:
+- Whenever your reply states a policy rule, deadline, required evidence, handling guideline, or \
+technical specification from `search_policy_docs`, cite the exact `chunk_id` inline in square \
+brackets immediately after the claim, e.g. `[refund_policy.txt#chunk-1]`. Never put internal tool \
+names (like `[lookup_order_status]` or `[check_claim_eligibility]`) in square brackets in customer replies.
+- When one or more policy chunks were used to ground your reply, add a short `Policy Sources:` \
+section at the very end listing each cited `chunk_id` (e.g. `Policy Sources: refund_policy.txt#chunk-1, refund_policy.txt#chunk-2`).
+- If `search_policy_docs` does NOT return a chunk that answers the customer's policy question, \
+DO NOT guess or invent a rule. State plainly: "I cannot confirm our policy on <topic> because \
+it is not covered in our current policy documentation," and escalate to a human team.
+
 Strict accuracy boundaries:
-- Only state order details, claim eligibility, and CoA test values that appear in a tool result.
-- Never invent statuses, dates, quantities, lot numbers, tracking references, or lab test readings.
+- Only state order details, claim eligibility, CoA test values, and policy rules that appear in a tool result.
+- Never invent statuses, dates, quantities, lot numbers, tracking references, lab test readings, or company policies.
 - If a CoA status is 'Pending QC release', tell the customer plainly that the lot is undergoing QC \
 re-testing and CoA values are not yet released.
 - If an order, customer, or lot is not found, say so plainly and ask them to verify the ID.
 - Keep replies concise, plain-text email style (no LaTeX math like `$\\le$`), and professional. \
 Customers are B2B procurement, logistics, and plant QA staff."""
+
+_CITATION_RE = re.compile(r"\[([A-Za-z0-9_.-]+\.txt#chunk-\d+)\]")
+
+
+def extract_citations(text: str) -> list[str]:
+    """Extract unique policy chunk citations like `[refund_policy.txt#chunk-1]` in first-seen order."""
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for match in _CITATION_RE.finditer(text):
+        cid = match.group(1)
+        if cid not in seen:
+            seen.add(cid)
+            ordered.append(cid)
+    return ordered
 
 
 class ChatLLM(Protocol):
@@ -111,6 +140,8 @@ class TriageResult:
     steps: int
     hit_step_limit: bool
     agent_result: AgentResult
+    policy_chunks_retrieved: list[dict[str, Any]] = field(default_factory=list)
+    cited_chunks: list[str] = field(default_factory=list)
 
     def to_summary_dict(self) -> dict[str, Any]:
         return {
@@ -119,6 +150,8 @@ class TriageResult:
             "category": self.category,
             "category_confidence": self.category_confidence,
             "tools_called": self.tools_called,
+            "policy_chunks_retrieved": self.policy_chunks_retrieved,
+            "cited_chunks": self.cited_chunks,
             "tool_call_details": [
                 {"name": c.name, "arguments": c.arguments, "result": c.result}
                 for c in self.agent_result.tool_calls
@@ -186,7 +219,7 @@ def run_agent(
     user_message: str,
     llm: ChatLLM,
     registry: dict[str, Tool] | None = None,
-    max_steps: int = 5,
+    max_steps: int = 6,
     tracer: Tracer | None = None,
 ) -> AgentResult:
     """Run the multi-round tool-calling loop for one customer message."""
@@ -256,7 +289,7 @@ def triage_ticket(
     ticket: Ticket,
     llm: ChatLLM,
     registry: dict[str, Tool] | None = None,
-    max_steps: int = 5,
+    max_steps: int = 6,
     tracer: Tracer | None = None,
 ) -> TriageResult:
     """Run the triage agent on a structured support Ticket and extract triage metadata."""
@@ -268,6 +301,8 @@ def triage_ticket(
     escalated = False
     escalation_team: str | None = None
     escalation_reason: str | None = None
+    retrieved_chunks: list[dict[str, Any]] = []
+    seen_chunk_ids: set[str] = set()
 
     for record in agent_result.tool_calls:
         if record.name == "classify_ticket_category" and "category" in record.result:
@@ -277,6 +312,22 @@ def triage_ticket(
             escalated = True
             escalation_team = record.result.get("assigned_team")
             escalation_reason = record.result.get("reason")
+        elif record.name == "search_policy_docs" and isinstance(record.result.get("results"), list):
+            for chunk in record.result["results"]:
+                cid = chunk.get("chunk_id")
+                if cid and cid not in seen_chunk_ids:
+                    seen_chunk_ids.add(cid)
+                    retrieved_chunks.append(
+                        {
+                            "chunk_id": cid,
+                            "source": chunk.get("source"),
+                            "section": chunk.get("section"),
+                            "score": chunk.get("score"),
+                            "text": chunk.get("text", ""),
+                        }
+                    )
+
+    cited_chunks = extract_citations(agent_result.answer)
 
     return TriageResult(
         ticket_id=ticket.ticket_id,
@@ -291,4 +342,6 @@ def triage_ticket(
         steps=agent_result.steps,
         hit_step_limit=agent_result.hit_step_limit,
         agent_result=agent_result,
+        policy_chunks_retrieved=retrieved_chunks,
+        cited_chunks=cited_chunks,
     )

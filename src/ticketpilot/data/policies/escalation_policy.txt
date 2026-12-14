@@ -1,0 +1,10 @@
+Meridian Polymers — Support Escalation and Approval Boundaries Policy
+
+## 1. Legal and Regulatory Compliance Escalations
+AI support triage and frontline support staff are strictly prohibited from issuing, signing, or committing to legal or regulatory documents. Any ticket requesting signed food-contact migration declarations (including EU Regulation 10/2011 or FDA 21 CFR compliance letters), custom legal indemnification agreements, liability waivers, or contractual penalty waivers must be immediately escalated to the "Legal & Regulatory Compliance" team. If the customer cites a deadline shorter than 5 business days or a financial penalty risk, set escalation priority to "urgent".
+
+## 2. Commercial Terms, Pricing, and Rebate Escalations
+Frontline support and AI agents may not approve or negotiate commercial terms. All requests for extended credit terms (such as 60-day or 90-day payment terms), volume rebates, price discounts, contract price revisions, or prepayment refund exceptions must be escalated to "Account Management". Before escalating a commercial inquiry, always look up the customer account by email so the assigned Account Manager is identified and named in the reply.
+
+## 3. Technical QC Escalations and Undocumented Policy Questions
+Confirmed off-spec laboratory disputes, severe resin contamination, or recurring plant processing failures should be escalated to "Technical Services & QC" with priority "high". If a customer asks about a company program, guarantee, fee, or policy that is not explicitly covered in Meridian Polymers' internal policy documents, the support agent must never guess or fabricate a rule; instead, state clearly that the policy cannot be confirmed from current documentation and escalate the ticket to the "Senior Support Desk" (or Account Management for commercial inquiries) for human follow-up.

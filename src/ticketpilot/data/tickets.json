@@ -89,5 +89,19 @@
     "order_id": null,
     "subject": "General question about resin grades offered",
     "body": "Hello, do you supply blown-film LDPE or recycled PCR PET grades, or only virgin HDPE, PP, PET, and ABS?"
+  },
+  {
+    "ticket_id": "T-014",
+    "customer_email": "procurement@blowpack.example",
+    "order_id": null,
+    "subject": "Consignment warehousing (VMI) free-storage period and empty jumbo-bag buyback policy",
+    "body": "Does Meridian Polymers offer a vendor-managed inventory (VMI) consignment warehouse program with 60 days of free local storage, and do you have a buyback credit program for returning empty woven jumbo bags and pallets?"
+  },
+  {
+    "ticket_id": "T-015",
+    "customer_email": "supply@ceylonbottling.example",
+    "order_id": null,
+    "subject": "Pre-drying conditions for MP-PET B80 and moisture storage liability",
+    "body": "Our new preform operator asked for the exact recommended pre-drying temperature, duration, and target moisture for MP-PET B80. Also, if resin picks up moisture due to humid storage in our plant after delivery, is that covered under a quality credit?"
   }
 ]

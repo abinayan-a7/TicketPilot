@@ -44,3 +44,11 @@ except APIError as e:
     sys.exit(f"✗ Model '{model}' failed: {e}")
 print(f"\n✓ {model} replied: {reply.choices[0].message.content!r}")
 
+embed_model = os.getenv("LLM_EMBEDDING_MODEL") or "gemini-embedding-001"
+try:
+    emb = client.embeddings.create(model=embed_model, input=["Meridian Polymers refund policy check"])
+except APIError as e:
+    sys.exit(f"✗ Embedding model '{embed_model}' failed: {e}")
+dims = len(emb.data[0].embedding)
+print(f"✓ Embedding model '{embed_model}' works ({dims} dimensions)")
+

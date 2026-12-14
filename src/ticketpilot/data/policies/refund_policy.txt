@@ -1,0 +1,10 @@
+Meridian Polymers — Quality Claims, Credit Notes, and Refund Policy
+
+## 1. Post-Delivery Claim Window and Eligibility
+Meridian Polymers provides a strict 30-calendar-day post-delivery claim window measured from the signed Bill of Lading, Delivery Order, or Proof of Delivery (POD) date. Only orders with status "Delivered" are eligible to open a quality, moisture, contamination, or transit-damage credit claim. Orders delivered more than 30 calendar days prior to the claim request are outside the claim window and are not eligible for credit notes, replacements, or refunds.
+
+## 2. Required Evidence and Carrier Damage Notice
+To initiate an eligible quality or packaging-damage claim within the 30-day window, the customer must submit: (a) the Meridian Polymers sales order ID and production lot number, (b) clear, timestamped photographs showing any torn jumbo-bag liners, damaged pallets, or resin defects, and (c) a sealed 2 kg retained resin sample drawn from the affected bags for counter-testing at the Meridian QC Lab in Port Klang. For visible outer-packaging damage or torn liners on arrival (such as jumbo bags with torn liners suspected of moisture ingress), the damage must be noted on the carrier delivery receipt (CMR or POD) within 48 hours of unloading to preserve carrier and marine-insurance liability.
+
+## 3. Exclusions, Cancelled Orders, and Credit Processing
+Orders that are still "In production", "Ready for dispatch", "QC hold", or "Shipped" (in transit) are not eligible for post-delivery quality or refund claims; customers must wait until delivery and incoming inspection before filing a claim. Orders with status "Cancelled" cannot be submitted for a delivery or quality claim; any prepayment reconciliation or unused credit balance on a cancelled order is handled directly by Billing and the assigned Account Manager within 10 business days of cancellation confirmation. For approved post-delivery quality claims, Meridian Polymers issues a formal credit note (or replacement shipment if mutually agreed) within 15 business days after Meridian QC Lab confirms the claim findings.

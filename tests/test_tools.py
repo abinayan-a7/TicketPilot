@@ -5,7 +5,9 @@ Run just these:  pytest tests/test_tools.py -v
 from datetime import date
 
 import pytest
+from fakes import FakeEmbedder
 
+from ticketpilot.rag import PolicyIndex
 from ticketpilot.tools import (
     COAS,
     check_claim_eligibility,
@@ -16,6 +18,8 @@ from ticketpilot.tools import (
     lookup_order_status,
     normalise_lot_no,
     normalise_order_id,
+    search_policy_docs,
+    set_policy_index,
     tool_schemas,
 )
 
@@ -210,6 +214,23 @@ def test_escalate_routes_to_appropriate_team(reason, expected_team):
     assert r["order_id"] == "SO-10423"
 
 
+# --- search_policy_docs -------------------------------------------------------
+def test_search_policy_docs_tool_returns_ranked_chunks(tmp_path):
+    idx = PolicyIndex(embedder=FakeEmbedder(), cache_path=tmp_path / "emb.json")
+    set_policy_index(idx)
+    try:
+        r = search_policy_docs("30 day post-delivery claim window retained sample", top_k=2)
+    finally:
+        set_policy_index(None)
+
+    assert r["top_k"] == 2
+    assert len(r["results"]) == 2
+    assert r["results"][0]["source"] == "refund_policy.txt"
+    assert "chunk_id" in r["results"][0]
+    assert "score" in r["results"][0]
+    assert "text" in r["results"][0]
+
+
 # --- schema the model sees ----------------------------------------------------
 def test_schema_shape():
     by_name = {s["function"]["name"]: s["function"] for s in tool_schemas()}
@@ -220,6 +241,7 @@ def test_schema_shape():
         "check_claim_eligibility",
         "lookup_lot_coa",
         "escalate_to_human",
+        "search_policy_docs",
     }
     assert by_name["lookup_order_status"]["parameters"]["required"] == ["order_id"]
     assert by_name["lookup_customer"]["parameters"]["required"] == ["email"]
@@ -227,5 +249,6 @@ def test_schema_shape():
     assert by_name["check_claim_eligibility"]["parameters"]["required"] == ["order_id"]
     assert by_name["lookup_lot_coa"]["parameters"]["required"] == ["lot_no"]
     assert by_name["escalate_to_human"]["parameters"]["required"] == ["reason"]
+    assert by_name["search_policy_docs"]["parameters"]["required"] == ["query"]
     for fn in by_name.values():
         assert "title" not in fn["parameters"]
