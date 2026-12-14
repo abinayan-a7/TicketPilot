@@ -6,9 +6,11 @@ Run just these:  pytest tests/test_agent.py -v
 import json
 import logging
 
-from fakes import FakeLLM, text_reply, tool_messages, tool_replies, tool_reply
+from fakes import FakeEmbedder, FakeLLM, text_reply, tool_messages, tool_replies, tool_reply
 
-from ticketpilot.agent import Ticket, load_tickets, run_agent, triage_ticket
+from ticketpilot.agent import Ticket, extract_citations, load_tickets, run_agent, triage_ticket
+from ticketpilot.rag import PolicyIndex
+from ticketpilot.tools import set_policy_index
 from ticketpilot.trace import Tracer
 
 
@@ -191,3 +193,95 @@ def test_load_sample_tickets_dataset():
     tickets = load_tickets()
     assert 10 <= len(tickets) <= 15
     assert all(t.ticket_id and t.subject and t.body for t in tickets)
+
+
+# --- Week 3: policy RAG retrieval, citations, and missing-policy refusal ------
+def test_extract_citations_deduplicates_in_order():
+    text = (
+        "Orders have a 30-day claim window [refund_policy.txt#chunk-1] and require a 2 kg sample "
+        "[refund_policy.txt#chunk-2]. See again [refund_policy.txt#chunk-1].\n"
+        "Policy Sources: refund_policy.txt#chunk-1, refund_policy.txt#chunk-2"
+    )
+    assert extract_citations(text) == ["refund_policy.txt#chunk-1", "refund_policy.txt#chunk-2"]
+
+
+def test_triage_ticket_records_retrieved_policy_chunks_and_citations(tmp_path):
+    idx = PolicyIndex(embedder=FakeEmbedder(), cache_path=tmp_path / "emb.json")
+    set_policy_index(idx)
+    try:
+        ticket = Ticket(
+            ticket_id="T-003",
+            customer_email="supply@ceylonbottling.example",
+            order_id="SO-10423",
+            subject="Moisture/damage claim eligibility for delivered PET shipment SO-10423",
+            body="Two jumbo bags arrived with torn liners. Can we file a quality credit claim?",
+        )
+        llm = FakeLLM(
+            [
+                tool_replies(
+                    [
+                        ("classify_ticket_category", {"text": f"{ticket.subject} {ticket.body}"}, "c1"),
+                        ("lookup_order_status", {"order_id": "SO-10423"}, "c2"),
+                        ("check_claim_eligibility", {"order_id": "SO-10423"}, "c3"),
+                        ("search_policy_docs", {"query": "30-day claim window torn jumbo bag liner 2 kg sample", "top_k": 3}, "c4"),
+                    ]
+                ),
+                text_reply(
+                    "Order SO-10423 is within the 30-day post-delivery claim window [refund_policy.txt#chunk-1]. "
+                    "Please submit photos, note damage on the POD within 48 hours, and retain a 2 kg sample "
+                    "[refund_policy.txt#chunk-2].\n\nPolicy Sources: refund_policy.txt#chunk-1, refund_policy.txt#chunk-2"
+                ),
+            ]
+        )
+        res = triage_ticket(ticket, llm)
+    finally:
+        set_policy_index(None)
+
+    assert "search_policy_docs" in res.tools_called
+    assert len(res.policy_chunks_retrieved) == 3
+    assert any(c["source"] == "refund_policy.txt" for c in res.policy_chunks_retrieved)
+    assert res.cited_chunks == ["refund_policy.txt#chunk-1", "refund_policy.txt#chunk-2"]
+    summary = res.to_summary_dict()
+    assert summary["cited_chunks"] == ["refund_policy.txt#chunk-1", "refund_policy.txt#chunk-2"]
+    assert len(summary["policy_chunks_retrieved"]) == 3
+
+
+def test_triage_ticket_handles_undocumented_policy_honestly(tmp_path):
+    idx = PolicyIndex(embedder=FakeEmbedder(), cache_path=tmp_path / "emb.json")
+    set_policy_index(idx)
+    try:
+        ticket = Ticket(
+            ticket_id="T-014",
+            customer_email="procurement@blowpack.example",
+            order_id=None,
+            subject="Consignment warehousing (VMI) free-storage and jumbo-bag buyback",
+            body="Do you offer 60 days free VMI storage and empty jumbo-bag buyback credits?",
+        )
+        llm = FakeLLM(
+            [
+                tool_replies(
+                    [
+                        ("classify_ticket_category", {"text": f"{ticket.subject} {ticket.body}"}, "c1"),
+                        ("search_policy_docs", {"query": "consignment warehousing VMI free storage jumbo bag buyback"}, "c2"),
+                    ]
+                ),
+                tool_reply(
+                    "escalate_to_human",
+                    {"reason": "Undocumented policy question about VMI warehousing and jumbo-bag buyback", "priority": "normal"},
+                    call_id="c3",
+                ),
+                text_reply(
+                    "I cannot confirm our policy on VMI consignment warehousing or empty jumbo-bag buyback "
+                    "because it is not covered in our current policy documentation. I have escalated your "
+                    "inquiry to our Senior Support Desk."
+                ),
+            ]
+        )
+        res = triage_ticket(ticket, llm)
+    finally:
+        set_policy_index(None)
+
+    assert "search_policy_docs" in res.tools_called
+    assert res.escalated is True
+    assert "cannot confirm" in res.draft_reply.lower()
+    assert res.cited_chunks == []

@@ -1,0 +1,13 @@
+Meridian Polymers — Quality Control, Certificate of Analysis (CoA), and Handling Policy
+
+## 1. Certificate of Analysis Release and QC Hold Confidentiality
+Meridian Polymers issues an official Certificate of Analysis (CoA) from the Meridian QC Lab in Port Klang only after a production lot passes all specification tests and reaches "Released" status. If an order or lot is placed on "QC hold" with CoA status "Pending QC release", the lot is undergoing mandatory laboratory re-testing before shipment authorization. Under company confidentiality and quality-assurance rules, interim, unverified, or pre-release laboratory measurements (such as preliminary MFI readings or internal re-test notes) must never be disclosed to customers prior to formal QC release.
+
+## 2. Resin Storage and Pre-Drying Guidelines
+Customers are responsible for storing delivered resin indoors in dry, covered warehousing away from direct sunlight and floor condensation. Hygroscopic grades require controlled pre-drying before melt processing:
+- MP-PET B80 (virgin bottle-grade PET): Must be dried in a desiccant dehumidifying hopper dryer at 165-175 C for 4-6 hours with air dew point <= -40 C to achieve residual moisture below 0.005% (50 ppm) prior to preform injection. Processing under-dried PET causes hydrolytic degradation, intrinsic viscosity (IV) drop, haze, and yellowing.
+- MP-ABS 750 (injection ABS): Pre-dry at 80-85 C for 2-4 hours (moisture <= 0.10%) before injection moulding to avoid splay marks or surface defects.
+- MP-HD 5502 (HDPE) and MP-PP H350 (PP homopolymer): Non-hygroscopic; drying is normally unnecessary unless bags experienced surface condensation.
+
+## 3. Off-Spec Investigation and Retained Sample Verification
+When a customer reports suspected off-spec properties or processing defects (such as PET yellowing, unexpected MFI drift, or impact failure) on a delivered lot within the 30-day claim window, Meridian Technical Services & QC compares the customer's sealed 2 kg retained sample against Meridian Polymers' archived silo composite retain sample. Quality claims are confirmed only if the archived retain or sealed customer sample fails the published grade specification under the stated ASTM or ISO test method; defects caused by improper post-delivery storage or inadequate customer pre-drying are not covered under quality credits.

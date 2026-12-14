@@ -19,6 +19,7 @@ dist/
 # --- Runtime output ---
 traces/
 logs/
+.cache/
 
 # --- Editors / OS ---
 .vscode/

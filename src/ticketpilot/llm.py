@@ -94,3 +94,66 @@ class OpenAICompatLLM:
                 calls.append(tc)
             out["tool_calls"] = calls
         return out
+
+
+DEFAULT_EMBEDDING_MODEL = "gemini-embedding-001"
+
+
+class OpenAICompatEmbedder:
+    """Embedding client sharing the same OpenAI-compatible provider config as OpenAICompatLLM."""
+
+    def __init__(
+        self,
+        api_key: str | None = None,
+        base_url: str | None = None,
+        model: str | None = None,
+        dimensions: int | None = None,
+    ):
+        self.api_key = api_key or os.getenv("LLM_API_KEY")
+        self.base_url = base_url or os.getenv("LLM_BASE_URL")
+        self.model = model or os.getenv("LLM_EMBEDDING_MODEL") or DEFAULT_EMBEDDING_MODEL
+        env_dims = os.getenv("LLM_EMBEDDING_DIMENSIONS")
+        self.dimensions = dimensions if dimensions is not None else (int(env_dims) if env_dims else None)
+
+        missing = [
+            name
+            for name, value in (("LLM_API_KEY", self.api_key), ("LLM_BASE_URL", self.base_url))
+            if not value
+        ]
+        if missing:
+            raise LLMConfigError(f"Missing {', '.join(missing)}. Copy .env.example to .env and fill it in.")
+
+        self.client = OpenAI(api_key=self.api_key, base_url=self.base_url)
+        self.max_retries = 4
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        """Return one embedding vector per input string in the same order."""
+        if not texts:
+            return []
+
+        kwargs: dict[str, Any] = {"model": self.model, "input": texts}
+        if self.dimensions is not None:
+            kwargs["dimensions"] = self.dimensions
+
+        resp = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                resp = self.client.embeddings.create(**kwargs)
+                break
+            except RateLimitError:
+                if attempt == self.max_retries:
+                    raise
+                wait_s = 12 * (attempt + 1)
+                print(
+                    f"  [embedding rate limit 429; waiting {wait_s}s before retry {attempt + 1}/{self.max_retries}...]",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                time.sleep(wait_s)
+        assert resp is not None
+        ordered = (
+            sorted(resp.data, key=lambda item: item.index)
+            if all(item.index is not None for item in resp.data)
+            else list(resp.data)
+        )
+        return [list(item.embedding) for item in ordered]

@@ -1,0 +1,12 @@
+Meridian Polymers — Virgin Polymer Resin Product Portfolio and Technical Datasheets
+
+## 1. Polyolefin Resin Grades (HDPE and PP)
+- MP-HD 5502 (Virgin HDPE, Blow Moulding Grade): High-density polyethylene designed for rigid bottles, jerrycans, and industrial blow-moulded containers. Typical CoA specification: Melt Flow Index (MFI, 190 C / 2.16 kg, ASTM D1238) 0.30-0.40 g/10 min; Density (ASTM D1505) 0.952-0.956 g/cm3; Environmental Stress Crack Resistance (ESCR F50, ASTM D1693 Cond. B) >= 45 hours. Standard packaging: 25 kg woven bags on 1.375 MT shrink-wrapped pallets.
+- MP-PP H350 (Virgin PP Homopolymer, Injection Moulding Grade): High-flow polypropylene homopolymer for thin-wall rigid packaging, caps, and household injection-moulded parts. Typical CoA specification: MFI (230 C / 2.16 kg, ASTM D1238) 30.0-38.0 g/10 min; Density (ASTM D1505) 0.905 g/cm3; Flexural Modulus (ASTM D790) >= 1,450 MPa. Standard packaging: 25 kg bags.
+
+## 2. Bottle-Grade PET and Engineering ABS Grades
+- MP-PET B80 (Virgin PET, Bottle Grade): Solid-state polymerized (SSP) polyethylene terephthalate for carbonated soft-drink and water bottle preforms. Typical CoA specification: Intrinsic Viscosity (IV, ASTM D4603) 0.78-0.82 dl/g; Acetaldehyde (GC-Headspace) <= 1.0 ppm; Moisture (Karl Fischer) <= 0.25%; Colour b* (CIE Lab) <= 1.5. Standard packaging: 1.1 MT foil-lined jumbo bags.
+- MP-ABS 750 (Virgin ABS, General-Purpose Injection Grade): Acrylonitrile-butadiene-styrene copolymer for appliance housings and automotive interior trim. Typical CoA specification: MFI (220 C / 10 kg, ASTM D1238) 18.0-22.0 g/10 min; Notched Izod Impact (ASTM D256) >= 210 J/m; Heat Deflection Temperature (HDT @ 1.82 MPa, ASTM D648) >= 85 C. Standard packaging: 500 kg moisture-barrier octabins.
+
+## 3. Product Portfolio Scope and Unsupported Resins
+Meridian Polymers supplies ONLY the four virgin thermoplastic resin families listed above: virgin HDPE (MP-HD 5502), virgin PP homopolymer (MP-PP H350), virgin bottle-grade PET (MP-PET B80), and virgin ABS (MP-ABS 750). Meridian Polymers does NOT supply blown-film LDPE, LLDPE, PVC, polycarbonate (PC), polyamide/nylon (PA), or post-consumer recycled (PCR) resin grades (including PCR PET or rHDPE).

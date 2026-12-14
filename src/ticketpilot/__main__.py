@@ -32,7 +32,7 @@ def print_raw(response: dict) -> None:
     print("----------------------------")
 
 
-def print_triage_result(res: TriageResult) -> None:
+def print_triage_result(res: TriageResult, show_chunks: bool = False) -> None:
     tools_str = ", ".join(res.tools_called) if res.tools_called else "(none)"
     esc_str = f"YES -> {res.escalation_team}" if res.escalated else "no"
     cap_str = " [HIT STEP LIMIT]" if res.hit_step_limit else ""
@@ -40,9 +40,23 @@ def print_triage_result(res: TriageResult) -> None:
     print(f"[{res.ticket_id}] {res.subject}")
     print(f"  Category  : {res.category} (confidence: {res.category_confidence})")
     print(f"  Tools     : {tools_str} ({res.steps} rounds){cap_str}")
+    if res.policy_chunks_retrieved:
+        chunks_str = ", ".join(
+            f"{c['chunk_id']} ({c['score']:.3f})" for c in res.policy_chunks_retrieved
+        )
+        print(f"  Policy KB : {chunks_str}")
+    if res.cited_chunks:
+        print(f"  Cited     : {', '.join(res.cited_chunks)}")
     print(f"  Escalated : {esc_str}")
     if res.escalation_reason:
         print(f"  Esc reason: {res.escalation_reason}")
+    if show_chunks and res.policy_chunks_retrieved:
+        print("  Retrieved policy chunks:")
+        for c in res.policy_chunks_retrieved:
+            snippet = " ".join(c.get("text", "").split())
+            if len(snippet) > 180:
+                snippet = snippet[:177] + "..."
+            print(f"    - [{c['chunk_id']}] (score={c['score']:.3f}): {snippet}")
     print("  Draft reply:")
     for line in res.draft_reply.strip().splitlines():
         print(f"    {line}")
@@ -52,6 +66,8 @@ def print_batch_summary(results: list[TriageResult]) -> None:
     total = len(results)
     categories = Counter(r.category for r in results)
     multi_tool = sum(1 for r in results if len(set(r.tools_called)) >= 2)
+    used_rag = sum(1 for r in results if "search_policy_docs" in r.tools_called)
+    with_cites = sum(1 for r in results if r.cited_chunks)
     escalated = sum(1 for r in results if r.escalated)
     capped = sum(1 for r in results if r.hit_step_limit)
 
@@ -60,6 +76,8 @@ def print_batch_summary(results: list[TriageResult]) -> None:
     print(f"  Tickets processed  : {total}")
     print(f"  Categories         : {dict(sorted(categories.items()))}")
     print(f"  Multi-tool tickets : {multi_tool}/{total}")
+    print(f"  Used policy RAG    : {used_rag}/{total}")
+    print(f"  Replies w/ cites   : {with_cites}/{total}")
     print(f"  Escalated to human : {escalated}/{total} ({(escalated / total * 100):.1f}%)" if total else "  Escalated: 0")
     print(f"  Hit safety cap     : {capped}/{total}")
     print("=" * 72)
@@ -75,6 +93,7 @@ def run_batch(
     out_path: str | None,
     delay: float,
     echo_trace: bool,
+    show_chunks: bool = False,
 ) -> int:
     tickets = load_tickets(tickets_path)
     if ticket_id:
@@ -93,7 +112,7 @@ def run_batch(
             time.sleep(delay)
         res = triage_ticket(ticket, llm, max_steps=max_steps, tracer=tracer)
         results.append(res)
-        print_triage_result(res)
+        print_triage_result(res, show_chunks=show_chunks)
 
     print_batch_summary(results)
 
@@ -113,9 +132,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--batch", nargs="?", const="__default__", default=None, help="run batch triage over tickets JSON (default: data/tickets.json)")
     parser.add_argument("--ticket", default=None, help="filter batch mode to a single ticket_id (e.g. T-003)")
     parser.add_argument("--limit", type=int, default=None, help="limit number of tickets in batch mode")
-    parser.add_argument("--max-steps", type=int, default=5, help="safety cap on LLM tool-calling rounds (default: 5)")
+    parser.add_argument("--max-steps", type=int, default=6, help="safety cap on LLM tool-calling rounds (default: 6)")
     parser.add_argument("--delay", type=float, default=0.0, help="seconds to pause between batch tickets (for API rate limits)")
     parser.add_argument("--out", default=None, help="write batch triage summary JSON to this path")
+    parser.add_argument("--show-chunks", action="store_true", help="print retrieved policy chunk snippets alongside each draft reply")
     parser.add_argument("--quiet-trace", action="store_true", help="suppress per-step tool trace lines in batch mode")
     parser.add_argument("--raw", action="store_true", help="print every raw API response")
     parser.add_argument("--trace", default="traces/runs.jsonl", help="JSONL trace file ('' to disable)")
@@ -144,6 +164,7 @@ def main(argv: list[str] | None = None) -> int:
                 out_path=args.out,
                 delay=args.delay,
                 echo_trace=not args.quiet_trace,
+                show_chunks=args.show_chunks,
             )
 
         result = run_agent(

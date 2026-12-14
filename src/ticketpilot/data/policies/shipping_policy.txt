@@ -1,0 +1,13 @@
+Meridian Polymers — Shipping, Incoterms, and Dispatch Policy
+
+## 1. Incoterms 2020 Delivery Responsibilities
+Meridian Polymers ships B2B polymer resin under Incoterms 2020 agreed on the sales contract:
+- CIF (e.g., CIF Chennai, CIF Colombo): Meridian Polymers arranges main ocean carriage and marine cargo insurance at 110% of CIF value from Port Klang to the named destination port. Risk of loss or damage transfers to the buyer once goods are loaded on board the vessel at Port Klang.
+- FOB Port Klang: The buyer nominates and pays for the ocean carrier and marine insurance; Meridian Polymers is responsible only up to loading on board the buyer's nominated vessel at Port Klang.
+- DAP (e.g., DAP Pune): Meridian Polymers arranges and bears transit risk for domestic road freight up to the buyer's named delivery point ready for unloading.
+
+## 2. Vessel Transit Delays and Port Congestion
+Estimated Time of Arrival (ETA) dates provided by ocean carriers (such as Maersk or MSC) are best-effort schedules. Under CIF and FOB contracts, vessel transit delays, transshipment rollovers, port congestion, or destination customs clearance delays do not qualify for partial refunds, freight rebates, or pre-delivery credit claims while the cargo is still in transit. Customers may track active shipments using the carrier tracking reference listed on their order status.
+
+## 3. Production Scheduling and Lot Number Assignment
+For orders with status "In production", planned dispatch dates are target schedules based on extrusion line allocation and remain subject to plant scheduling and mandatory QC release. A production lot number (format LYYMM-NNNN) is assigned only after the resin batch finishes extrusion, silo homogenization, and composite QC sampling. Orders marked "Ready for dispatch" have an assigned lot number and released CoA and are awaiting scheduled truck or container pickup.

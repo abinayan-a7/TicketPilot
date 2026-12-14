@@ -21,7 +21,7 @@ dev = ["pytest>=8"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-ticketpilot = ["data/*.json"]
+ticketpilot = ["data/*.json", "data/policies/*.txt"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

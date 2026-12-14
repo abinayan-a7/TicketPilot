@@ -15,6 +15,8 @@ from typing import Any, Callable, Literal
 
 from pydantic import BaseModel, Field
 
+from .rag import PolicyIndex
+
 DATA_DIR = Path(__file__).parent / "data"
 
 # Deterministic reference date aligned with the synthetic late-2026 dataset
@@ -421,6 +423,49 @@ class EscalateToHumanArgs(BaseModel):
 
 
 # =============================================================================
+# Tool 7: search_policy_docs (Week 3 RAG)
+# =============================================================================
+_POLICY_INDEX: PolicyIndex | None = None
+
+
+def set_policy_index(index: PolicyIndex | None) -> None:
+    """Override the module-level PolicyIndex (used by tests or custom cache/embedder setups)."""
+    global _POLICY_INDEX
+    _POLICY_INDEX = index
+
+
+def get_policy_index() -> PolicyIndex:
+    """Return the active PolicyIndex, lazily creating one with OpenAICompatEmbedder if unset."""
+    global _POLICY_INDEX
+    if _POLICY_INDEX is None:
+        from .llm import OpenAICompatEmbedder
+
+        _POLICY_INDEX = PolicyIndex(embedder=OpenAICompatEmbedder())
+    return _POLICY_INDEX
+
+
+def search_policy_docs(query: str, top_k: int = 3) -> dict[str, Any]:
+    """Retrieve the top-k most relevant policy or technical datasheet chunks by cosine similarity."""
+    return get_policy_index().search(query=query, top_k=top_k)
+
+
+class SearchPolicyDocsArgs(BaseModel):
+    query: str = Field(
+        min_length=2,
+        description=(
+            "Natural-language search query describing the policy rule, deadline, Incoterm, "
+            "CoA/QC rule, escalation rule, or resin grade specification to look up."
+        ),
+    )
+    top_k: int = Field(
+        default=3,
+        ge=1,
+        le=5,
+        description="Number of most relevant policy chunks to return (default 3, max 5).",
+    )
+
+
+# =============================================================================
 # Registry: maps tool name -> everything needed to describe and run it
 # =============================================================================
 @dataclass(frozen=True)
@@ -489,6 +534,17 @@ REGISTRY: dict[str, Tool] = {
         ),
         args_model=EscalateToHumanArgs,
         func=escalate_to_human,
+    ),
+    "search_policy_docs": Tool(
+        name="search_policy_docs",
+        description=(
+            "Search Meridian Polymers' internal policy documents and technical datasheets (refund/claim rules, "
+            "30-day deadline, required evidence, shipping/Incoterms/transit-delay rules, QC hold/CoA disclosure rules, "
+            "pre-drying and storage guidelines, escalation boundaries, and supported resin grades). Call this before "
+            "drafting any reply that mentions a policy rule, deadline, refund, processing guideline, or product portfolio question."
+        ),
+        args_model=SearchPolicyDocsArgs,
+        func=search_policy_docs,
     ),
 }
 
