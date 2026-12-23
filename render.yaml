@@ -1,0 +1,29 @@
+# Render Blueprint for TicketPilot (Free Web Service: Built-in Web UI + FastAPI)
+# Connect your GitHub repo in Render -> New -> Blueprint and enter LLM_API_KEY when prompted.
+services:
+  - type: web
+    name: ticketpilot
+    runtime: python
+    plan: free
+    buildCommand: pip install .
+    startCommand: uvicorn ticketpilot.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai/
+      - key: LLM_MODEL
+        value: gemini-3.5-flash-lite
+      - key: LLM_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: TICKETPILOT_RATE_LIMIT_RPM
+        value: "6"
+      - key: TICKETPILOT_DAILY_LIVE_LIMIT
+        value: "100"
+      - key: TICKETPILOT_MAX_BATCH_SIZE
+        value: "3"
+      - key: TICKETPILOT_REQUEST_LOG
+        value: /tmp/ticketpilot_logs/requests.jsonl
