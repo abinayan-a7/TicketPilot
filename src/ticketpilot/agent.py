@@ -10,6 +10,7 @@ from typing import Any, Protocol
 
 from pydantic import ValidationError
 
+from .guardrails import apply_triage_guardrails
 from .tools import DATA_DIR, REGISTRY, Tool, tool_schemas
 from .trace import Tracer
 
@@ -42,16 +43,23 @@ refund/credit rule, deadline, required claim evidence, Incoterms or transit-dela
 disclosure rule, pre-drying/storage guideline, escalation boundary, or resin grade availability/spec.
 3. Escalation:
    - Call `escalate_to_human` whenever a customer asks for legal or regulatory compliance \
-declarations/indemnification, commercial pricing/rebate/credit-term changes, or anything you \
-cannot reliably resolve with the available tools (including policies not covered in our docs).
+declarations/indemnification, commercial contract pricing/volume-rebate/credit-term changes, or \
+anything you cannot reliably resolve with the available tools (including policies not covered in our docs).
+   - Before calling `escalate_to_human` on legal/regulatory or commercial-term requests, ALWAYS call \
+`search_policy_docs` to check the escalation boundary and priority rules in `escalation_policy.txt` \
+and cite the retrieved chunk in your reply.
+   - Do NOT escalate routine policy-covered inquiries that our policy documents already answer directly \
+(such as in-transit port-delay freight-rebate/partial-refund exclusions, expired 30-day claim windows, \
+or standard cancelled-order credit reconciliation). Never write "I have escalated" unless you actually \
+called `escalate_to_human`.
    - Still check any relevant customer, order, policy, or CoA context first, and name the assigned team \
 (and account manager if known) clearly in your reply.
 
 Citations and policy grounding:
 - Whenever your reply states a policy rule, deadline, required evidence, handling guideline, or \
 technical specification from `search_policy_docs`, cite the exact `chunk_id` inline in square \
-brackets immediately after the claim, e.g. `[refund_policy.txt#chunk-1]`. Never put internal tool \
-names (like `[lookup_order_status]` or `[check_claim_eligibility]`) in square brackets in customer replies.
+brackets immediately after the claim, e.g. `[refund_policy.txt#chunk-1]`. Never include internal tool \
+names (like `lookup_order_status` or `check_claim_eligibility`) in brackets or in `Policy Sources:`.
 - When one or more policy chunks were used to ground your reply, add a short `Policy Sources:` \
 section at the very end listing each cited `chunk_id` (e.g. `Policy Sources: refund_policy.txt#chunk-1, refund_policy.txt#chunk-2`).
 - If `search_policy_docs` does NOT return a chunk that answers the customer's policy question, \
@@ -142,6 +150,9 @@ class TriageResult:
     agent_result: AgentResult
     policy_chunks_retrieved: list[dict[str, Any]] = field(default_factory=list)
     cited_chunks: list[str] = field(default_factory=list)
+    guardrail_triggered: bool = False
+    guardrail_reasons: list[str] = field(default_factory=list)
+    unverified_citations: list[str] = field(default_factory=list)
 
     def to_summary_dict(self) -> dict[str, Any]:
         return {
@@ -152,6 +163,7 @@ class TriageResult:
             "tools_called": self.tools_called,
             "policy_chunks_retrieved": self.policy_chunks_retrieved,
             "cited_chunks": self.cited_chunks,
+            "unverified_citations": self.unverified_citations,
             "tool_call_details": [
                 {"name": c.name, "arguments": c.arguments, "result": c.result}
                 for c in self.agent_result.tool_calls
@@ -159,6 +171,8 @@ class TriageResult:
             "escalated": self.escalated,
             "escalation_team": self.escalation_team,
             "escalation_reason": self.escalation_reason,
+            "guardrail_triggered": self.guardrail_triggered,
+            "guardrail_reasons": self.guardrail_reasons,
             "steps": self.steps,
             "hit_step_limit": self.hit_step_limit,
             "draft_reply": self.draft_reply,
@@ -291,6 +305,7 @@ def triage_ticket(
     registry: dict[str, Tool] | None = None,
     max_steps: int = 6,
     tracer: Tracer | None = None,
+    enable_guardrails: bool = True,
 ) -> TriageResult:
     """Run the triage agent on a structured support Ticket and extract triage metadata."""
     prompt = format_ticket_prompt(ticket)
@@ -327,21 +342,53 @@ def triage_ticket(
                         }
                     )
 
+    tools_called = [c.name for c in agent_result.tool_calls]
     cited_chunks = extract_citations(agent_result.answer)
+    draft_reply = agent_result.answer
+    guardrail_triggered = False
+    guardrail_reasons: list[str] = []
+    unverified_citations: list[str] = []
+
+    if enable_guardrails:
+        outcome = apply_triage_guardrails(
+            subject=ticket.subject,
+            body=ticket.body,
+            order_id=ticket.order_id,
+            category=category,
+            category_confidence=category_confidence,
+            tools_called=tools_called,
+            escalated=escalated,
+            escalation_team=escalation_team,
+            escalation_reason=escalation_reason,
+            draft_reply=draft_reply,
+            hit_step_limit=agent_result.hit_step_limit,
+            policy_chunks_retrieved=retrieved_chunks,
+            cited_chunks=cited_chunks,
+        )
+        escalated = outcome.escalated
+        escalation_team = outcome.escalation_team
+        escalation_reason = outcome.escalation_reason
+        draft_reply = outcome.draft_reply
+        guardrail_triggered = outcome.guardrail_triggered
+        guardrail_reasons = outcome.guardrail_reasons
+        unverified_citations = outcome.unverified_citations
 
     return TriageResult(
         ticket_id=ticket.ticket_id,
         subject=ticket.subject,
         category=category,
         category_confidence=category_confidence,
-        tools_called=[c.name for c in agent_result.tool_calls],
+        tools_called=tools_called,
         escalated=escalated,
         escalation_team=escalation_team,
         escalation_reason=escalation_reason,
-        draft_reply=agent_result.answer,
+        draft_reply=draft_reply,
         steps=agent_result.steps,
         hit_step_limit=agent_result.hit_step_limit,
         agent_result=agent_result,
         policy_chunks_retrieved=retrieved_chunks,
         cited_chunks=cited_chunks,
+        guardrail_triggered=guardrail_triggered,
+        guardrail_reasons=guardrail_reasons,
+        unverified_citations=unverified_citations,
     )
