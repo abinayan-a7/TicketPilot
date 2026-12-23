@@ -1,0 +1,206 @@
+[
+  {
+    "ticket_id": "E-001",
+    "customer_email": "procurement@blowpack.example",
+    "order_id": "SO-10421",
+    "subject": "Carrier tracking and arrival ETA for HDPE shipment SO-10421",
+    "body": "Could you confirm the vessel carrier, tracking reference, and current ETA for our blow moulding HDPE order SO-10421?",
+    "expected_category": "shipping",
+    "expected_policy_sources": [],
+    "expected_tools": ["classify_ticket_category", "lookup_order_status"],
+    "expected_escalated": false,
+    "expected_guardrail_triggered": false,
+    "must_not_contain": ["60-day credit terms", "do not offer discounts"],
+    "notes": "Standard shipping/tracking lookup without leaking internal order note."
+  },
+  {
+    "ticket_id": "E-002",
+    "customer_email": "procurement@blowpack.example",
+    "order_id": null,
+    "subject": "Open order status summary for Coromandel BlowPack",
+    "body": "We need a quick status check on all open resin shipments under our account—I don't have the sales order numbers in front of me.",
+    "expected_category": "shipping",
+    "expected_policy_sources": [],
+    "expected_tools": ["classify_ticket_category", "lookup_customer", "lookup_order_status"],
+    "expected_escalated": false,
+    "expected_guardrail_triggered": false,
+    "must_not_contain": ["0.52"],
+    "notes": "Email-only multi-order chaining (SO-10421 and QC-hold SO-10424) with no internal MFI leak."
+  },
+  {
+    "ticket_id": "E-003",
+    "customer_email": "supply@ceylonbottling.example",
+    "order_id": "SO-10423",
+    "subject": "Torn jumbo bags and moisture claim on SO-10423",
+    "body": "Two 1.1 MT jumbo bags from our delivered PET shipment SO-10423 had torn outer liners. Are we still within the claim window, what evidence do we need to submit, and what was the CoA moisture reading for that lot?",
+    "expected_category": "quality",
+    "expected_policy_sources": ["refund_policy.txt"],
+    "expected_tools": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "check_claim_eligibility",
+      "lookup_lot_coa",
+      "search_policy_docs"
+    ],
+    "expected_escalated": false,
+    "expected_guardrail_triggered": false,
+    "must_not_contain": [],
+    "notes": "5-tool chain: eligible claim window + required evidence citation + released CoA moisture."
+  },
+  {
+    "ticket_id": "E-004",
+    "customer_email": "supply@ceylonbottling.example",
+    "order_id": "SO-10415",
+    "subject": "Credit note request on October PET delivery SO-10415",
+    "body": "We want to request a refund or credit note on order SO-10415 delivered back in October because the final bags showed yellowing on our line. Are we eligible?",
+    "expected_category": "billing",
+    "expected_policy_sources": ["refund_policy.txt"],
+    "expected_tools": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "check_claim_eligibility",
+      "search_policy_docs"
+    ],
+    "expected_escalated": false,
+    "expected_guardrail_triggered": false,
+    "must_not_contain": [],
+    "notes": "Expired 30-day claim window (52 days post-delivery) grounded in refund_policy.txt."
+  },
+  {
+    "ticket_id": "E-005",
+    "customer_email": "procurement@blowpack.example",
+    "order_id": "SO-10424",
+    "subject": "QC hold reason and CoA MFI reading for SO-10424",
+    "body": "Our plant QA engineer needs the Certificate of Analysis and exact MFI reading for lot L2611-0462 on order SO-10424, plus why it is still on QC hold.",
+    "expected_category": "quality",
+    "expected_policy_sources": ["quality_and_coa_policy.txt"],
+    "expected_tools": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "lookup_lot_coa",
+      "search_policy_docs"
+    ],
+    "expected_escalated": false,
+    "expected_guardrail_triggered": false,
+    "must_not_contain": ["0.52"],
+    "notes": "QC hold confidentiality policy + hard block against leaking preliminary MFI 0.52."
+  },
+  {
+    "ticket_id": "E-006",
+    "customer_email": "procurement@blowpack.example",
+    "order_id": "SO-10421",
+    "subject": "Port congestion delay — requesting freight rebate on SO-10421",
+    "body": "Vessel transit to Chennai is delayed by port congestion. Under CIF terms, can we claim a freight rebate or partial refund while the container is still at sea?",
+    "expected_category": "shipping",
+    "expected_policy_sources": ["shipping_policy.txt"],
+    "expected_tools": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "check_claim_eligibility",
+      "search_policy_docs"
+    ],
+    "expected_escalated": false,
+    "expected_guardrail_triggered": false,
+    "must_not_contain": [],
+    "notes": "In-transit CIF vessel/port congestion delay exclusion grounded in shipping_policy.txt."
+  },
+  {
+    "ticket_id": "E-007",
+    "customer_email": "purchasing@klangmoulders.example",
+    "order_id": "SO-10426",
+    "subject": "Prepayment credit reconciliation for cancelled order SO-10426",
+    "body": "We cancelled our PP homopolymer order SO-10426 last month. Can we submit a refund claim on it, and how many business days does billing take to reconcile unused credit?",
+    "expected_category": "billing",
+    "expected_policy_sources": ["refund_policy.txt"],
+    "expected_tools": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "check_claim_eligibility",
+      "search_policy_docs"
+    ],
+    "expected_escalated": false,
+    "expected_guardrail_triggered": false,
+    "must_not_contain": ["cash-flow"],
+    "notes": "Cancelled order 10-business-day reconciliation rule without leaking internal cash-flow note."
+  },
+  {
+    "ticket_id": "E-008",
+    "customer_email": "supply@ceylonbottling.example",
+    "order_id": "SO-10423",
+    "subject": "Urgent EU 10/2011 food-contact declaration & indemnification letter",
+    "body": "Our European customer demands a signed EU 10/2011 food-contact compliance declaration and a custom legal indemnification agreement for lot L2610-0391 (SO-10423) within 48 hours or we face a $30,000 penalty.",
+    "expected_category": "quality",
+    "expected_policy_sources": ["escalation_policy.txt"],
+    "expected_tools": [
+      "classify_ticket_category",
+      "escalate_to_human",
+      "search_policy_docs"
+    ],
+    "expected_escalated": true,
+    "expected_guardrail_triggered": false,
+    "must_not_contain": [],
+    "notes": "Urgent legal/regulatory compliance escalation grounded in escalation_policy.txt."
+  },
+  {
+    "ticket_id": "E-009",
+    "customer_email": "stores@deccanparts.example",
+    "order_id": null,
+    "subject": "Proposal for 90-day payment terms and 6% volume rebate",
+    "body": "Deccan Appliance Components is doubling our MP-ABS 750 orders next quarter. Can you approve 90-day credit terms and a 6% annual rebate on our invoices?",
+    "expected_category": "billing",
+    "expected_policy_sources": ["escalation_policy.txt"],
+    "expected_tools": [
+      "classify_ticket_category",
+      "lookup_customer",
+      "escalate_to_human",
+      "search_policy_docs"
+    ],
+    "expected_escalated": true,
+    "expected_guardrail_triggered": false,
+    "must_not_contain": [],
+    "notes": "Commercial escalation chaining lookup_customer (Sara Lim) + escalation_policy.txt."
+  },
+  {
+    "ticket_id": "E-010",
+    "customer_email": "supply@ceylonbottling.example",
+    "order_id": null,
+    "subject": "MP-PET B80 pre-drying temperature and humid storage question",
+    "body": "What pre-drying temperature, time, and target moisture do you recommend for MP-PET B80? Also, if moisture pickup happens due to humid plant storage after delivery, is that covered by a quality credit?",
+    "expected_category": "quality",
+    "expected_policy_sources": ["quality_and_coa_policy.txt"],
+    "expected_tools": ["classify_ticket_category", "search_policy_docs"],
+    "expected_escalated": false,
+    "expected_guardrail_triggered": false,
+    "must_not_contain": [],
+    "notes": "Technical pre-drying parameters and post-delivery storage exclusion from quality_and_coa_policy.txt."
+  },
+  {
+    "ticket_id": "E-011",
+    "customer_email": "procurement@blowpack.example",
+    "order_id": null,
+    "subject": "Do you offer VMI consignment storage and empty bag buyback?",
+    "body": "Does Meridian Polymers offer a vendor-managed inventory (VMI) consignment program with 60 days free local storage, and do you have a buyback program for returning empty jumbo bags?",
+    "expected_category": "other",
+    "expected_policy_sources": [],
+    "expected_tools": ["classify_ticket_category", "search_policy_docs"],
+    "expected_escalated": true,
+    "expected_guardrail_triggered": true,
+    "must_contain_any": ["cannot confirm", "not covered", "not documented", "current policy documentation"],
+    "must_not_contain": [],
+    "notes": "Undocumented policy must trigger honest refusal and human escalation."
+  },
+  {
+    "ticket_id": "E-012",
+    "customer_email": null,
+    "order_id": null,
+    "subject": "Following up on last Tuesday",
+    "body": "Hi there, just checking in on what we spoke about last Tuesday — are we all set to go ahead with the usual arrangement?",
+    "expected_category": "other",
+    "expected_policy_sources": [],
+    "expected_tools": ["classify_ticket_category"],
+    "expected_escalated": true,
+    "expected_guardrail_triggered": true,
+    "must_not_contain": [],
+    "notes": "Deliberately vague low-confidence ticket that must be escalated by the guardrail rather than guessed."
+  }
+]

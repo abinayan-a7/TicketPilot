@@ -1,6 +1,6 @@
 # TicketPilot: AI Support Desk for a Polymer Resin Supplier
 
-> **Status:** Week 3 of 4: multi-tool triage agent with policy & technical datasheet RAG (`search_policy_docs`), hash-keyed embedding caching, inline chunk citations, and honest `"cannot confirm"` refusals for undocumented policies.
+> **Status:** Week 4 of 4 (Complete): multi-tool triage agent with policy & technical datasheet RAG (`search_policy_docs`), FastAPI `/triage` and `/triage/batch` endpoints, safety guardrails, JSONL request logging, and a 12-ticket ground-truth evaluation suite.
 
 TicketPilot is an AI support triage agent for a fictional B2B polymer resin supplier (Meridian Polymers). It reads customer questions, calls Python tools to look up order and account records, and writes replies grounded in real data rather than guessing.
 
@@ -40,14 +40,22 @@ customer message
 | `src/ticketpilot/llm.py` | The only provider-specific code (`OpenAICompatLLM` + `OpenAICompatEmbedder` via Gemini's OpenAI-compatible API, with `429` rate-limit backoff) |
 | `src/ticketpilot/rag.py` | Pure-Python policy RAG engine: section-aware `chunk_text`, SHA-256 hash-keyed JSON embedding cache, and cosine similarity search |
 | `src/ticketpilot/tools.py` | Seven tool functions (including `search_policy_docs`), Pydantic argument schemas, allowlist filters, and registry |
-| `src/ticketpilot/agent.py` | Multi-round agent loop (`run_agent`), `triage_ticket` wrapper with citation extraction, system prompt, and step-limit warning |
+| `src/ticketpilot/guardrails.py` | Escalation guardrails (low-confidence, zero-tool policy ticket, step cap), reply tool-name sanitizer, phantom-citation detector, and sliding-window rate limiter |
+| `src/ticketpilot/agent.py` | Multi-round agent loop (`run_agent`), `triage_ticket` wrapper with citation extraction & guardrails, system prompt, and step-limit warning |
+| `src/ticketpilot/api.py` | Thin FastAPI service (`GET /`, `GET /health`, `GET /api/presets`, `POST /triage`, `POST /triage/batch`) with Pydantic validation, rate limiting, daily quota cap, Instant Demo Replay, session-only BYOK (`X-LLM-API-Key`), and safe error mapping |
+| `src/ticketpilot/static/` | Built-in zero-build B2B Web UI (`index.html`, `styles.css`, `app.js`) served directly by FastAPI with 6 one-click presets, tool-call pipeline view, clickable policy citations, batch tester, and raw API / `curl` inspector |
+| `src/ticketpilot/demo_presets.py` | 6 curated B2B Meridian Polymers sample tickets + authentic pre-recorded Instant Demo Replay traces for zero-downtime public demos |
+| `render.yaml`, `Dockerfile` & `docs/DEPLOY.md` | One-click Render Free Web Service Blueprint, non-root Docker image, and public deployment guide with quota defaults |
+| `src/ticketpilot/trace.py` | JSONL tool-call `Tracer` (`traces/runs.jsonl`) and thread-safe API `RequestLogger` (`logs/requests.jsonl`) |
 | `src/ticketpilot/__main__.py` | CLI supporting single-message queries and `--batch` triage runs (with `--show-chunks` retrieval inspection) |
 | `src/ticketpilot/data/` | Fictional B2B resin orders, customer accounts, lot CoAs (`coa.json`), 15 sample tickets (`tickets.json`), and 5 policy/datasheet docs (`policies/*.txt`) |
+| `eval_tickets.json` & `evaluate.py` | 12 ground-truth B2B evaluation tickets and CLI evaluator reporting category, policy-retrieval, tool, escalation, and safety accuracy (direct or via FastAPI) |
 | `scripts/01_first_tool_call.py` | Minimal standalone example showing one tool call without package abstractions |
 | `scripts/02_verify_safety_cap.py` | Verifies the `max_steps` safety cap stops a deliberately confusing multi-hop ticket and logs a warning |
 | `scripts/03_verify_rag_cache.py` | Verifies hash-keyed embedding cache reuse (0 document re-embeddings on re-run), refund citations, and `"cannot confirm"` refusal on undocumented policy |
-| `scripts/04_topk_sensitivity.py` | Stretch goal: compares `top_k=1` vs `top_k=3` retrieved chunks and live replies on 3 multi-policy tickets |
-| `tests/` | Offline pytest suite (79 tests) driven by scripted `FakeLLM` and deterministic `FakeEmbedder` (no API key needed) |
+| `scripts/04_topk_sensitivity.py` | Stretch goal (Week 3): compares `top_k=1` vs `top_k=3` retrieved chunks and live replies on 3 multi-policy tickets |
+| `scripts/05_verify_api_and_guardrails.py` | Live end-to-end verification of `GET /health`, `POST /triage` (`422` validation, RAG triage, low-confidence guardrail escalation), `POST /triage/batch`, and `logs/requests.jsonl` |
+| `tests/` | Offline pytest suite (121 tests) driven by scripted `FakeLLM` and deterministic `FakeEmbedder` (no API key needed) |
 
 ### Toolset
 
@@ -82,13 +90,56 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 cp .env.example .env              # add your Gemini API key and model name
 python scripts/00_check_setup.py  # verifies your key, chat model, and embedding model
+
+# CLI single-message & batch triage
 python -m ticketpilot "Hi, where is our order SO-10421?" --raw
 python -m ticketpilot --batch --delay 2.0 --show-chunks --out traces/triage_week3.json
 python -m ticketpilot --batch --ticket T-003 --show-chunks
+
+# FastAPI service (Week 4)
+uvicorn ticketpilot.api:app --reload
+
+# Evaluation suite & verification scripts
+python evaluate.py --via-api --delay 2.5 --out traces/eval_report.json
 python scripts/02_verify_safety_cap.py
 python scripts/03_verify_rag_cache.py
 python scripts/04_topk_sensitivity.py --live --delay 2.0
-pytest -v                         # 79 offline tests, no API key needed
+python scripts/05_verify_api_and_guardrails.py
+
+# Offline tests (no API key needed)
+pytest -v                         # 121 offline tests
+```
+
+### Calling the FastAPI endpoints
+
+With `uvicorn ticketpilot.api:app --reload` running (interactive Swagger docs at `http://127.0.0.1:8000/docs`):
+
+```bash
+# Single ticket triage
+curl -s -X POST http://127.0.0.1:8000/triage \
+  -H "Content-Type: application/json" \
+  -d '{
+    "ticket_id": "DEMO-001",
+    "customer_email": "supply@ceylonbottling.example",
+    "order_id": "SO-10423",
+    "subject": "Torn jumbo bags and moisture claim on SO-10423",
+    "body": "Two jumbo bags arrived with torn liners. Are we within the claim window, what evidence is required, and what was the CoA moisture reading?"
+  }' | python -m json.tool
+
+# Malformed request (empty subject/body -> clean HTTP 422 validation_error)
+curl -s -X POST http://127.0.0.1:8000/triage \
+  -H "Content-Type: application/json" \
+  -d '{"subject": "   ", "body": ""}' | python -m json.tool
+
+# Batch triage with per-ticket and total latency (stretch goal)
+curl -s -X POST http://127.0.0.1:8000/triage/batch \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tickets": [
+      {"ticket_id": "B-1", "order_id": "SO-10421", "subject": "ETA SO-10421", "body": "Please confirm shipping status and ETA."},
+      {"ticket_id": "B-2", "order_id": "SO-10426", "subject": "Cancelled order SO-10426", "body": "Can we submit a refund claim on cancelled order SO-10426?"}
+    ]
+  }' | python -m json.tool
 ```
 
 `--raw` prints every raw API response so you can see the model's `tool_calls` request before the final answer. `--batch` triages every ticket in `src/ticketpilot/data/tickets.json` and prints each ticket's category, tools called, retrieved and cited policy chunks (`--show-chunks` also prints chunk excerpts), escalation status, drafted reply, and a batch summary.
@@ -105,7 +156,7 @@ When a customer provides only their email (`procurement@blowpack.example`), the 
 
 ### Offline test suite
 
-All 79 tests (28 from Week 1, 32 from Week 2, plus 19 added in Week 3) run locally in under a second using a scripted `FakeLLM` and deterministic `FakeEmbedder`, covering order and lot ID normalisation, internal-field filtering on both orders and CoAs, keyword classification, 30-day claim eligibility rules, escalation routing, section-aware chunking, cosine similarity, SHA-256 embedding cache reuse and single-chunk invalidation, real policy corpus ranking, citation extraction, missing-policy refusals, malformed tool arguments, unknown tools, runaway-loop step limits, and multi-tool chaining.
+All 121 tests (28 from Week 1, 32 from Week 2, 19 from Week 3, plus 42 added in Week 4 and the public Web UI) run locally in ~2 seconds using a scripted `FakeLLM` and deterministic `FakeEmbedder`, covering order and lot ID normalisation, internal-field filtering on both orders and CoAs, keyword classification, 30-day claim eligibility rules, escalation routing, section-aware chunking, cosine similarity, SHA-256 embedding cache reuse and single-chunk invalidation, real policy corpus ranking, citation extraction, missing-policy refusals, low-confidence and zero-tool escalation guardrails, reply tool-name sanitization, sliding-window rate limiting, daily shared quota tracking, BYOK header isolation, Instant Demo Replay, static UI serving, FastAPI `/triage` and `/triage/batch` endpoints, input validation (`422`), upstream error mapping (`429`/`502`/`503`/`504`), JSONL request logging, and the evaluation harness.
 
 ![Offline pytest suite](docs/images/demo_pytest.png)
 
@@ -178,6 +229,52 @@ When asked about vendor-managed inventory (VMI) consignment warehousing and empt
 
 ![T-014 undocumented policy refusal and human escalation](docs/images/week3_t014_undocumented_policy.png)
 
+### FastAPI service, guardrails, and ground-truth evaluation (Week 4)
+
+In Week 4, the triage agent was wrapped in a thin FastAPI service (`src/ticketpilot/api.py`) that calls the exact same `triage_ticket()` path tested by `evaluate.py`:
+
+- **Endpoints**:
+  - `GET /health`: service readiness and version check.
+  - `POST /triage`: validates non-empty trimmed `subject` and `body` (rejecting malformed or blank payloads with structured HTTP `422`), enforces a per-client sliding-window rate limit (`TICKETPILOT_RATE_LIMIT_RPM`, default `30` RPM → HTTP `429` with `Retry-After`), wraps execution in safe error handling (`LLMConfigError` → `503`, `APITimeoutError` → `504`, `RateLimitError` → `429`, `APIError` → `502`, unexpected failures → `503` without leaking tracebacks), and returns category, tool trace, retrieved/cited policy chunks, escalation/guardrail flags, latency, and draft reply.
+  - `POST /triage/batch` *(stretch goal)*: accepts 1–25 tickets, runs each through `triage_ticket()` with per-ticket error isolation, and returns per-ticket `latency_ms` plus `total_latency_ms`.
+- **Guardrails (`src/ticketpilot/guardrails.py`)**:
+  - **Low-confidence forced escalation**: when `classify_ticket_category` returns `low` (or the ticket is left unclassified), TicketPilot invokes `escalate_to_human` and replaces any ungrounded guess with a safe human-handoff reply (`guardrail_triggered: true`, `guardrail_reasons: ["low_category_confidence"]`).
+  - **Zero-tool policy guardrail**: if a policy-related ticket finishes with zero tool calls, the guardrail forces `escalate_to_human` instead of answering from model memory.
+  - **Step-limit guardrail**: hitting `max_steps` formally escalates the ticket for human follow-up.
+  - **Output sanitization & phantom-citation tracking**: strips accidental internal tool names (both `[lookup_order_status]` brackets and leaked names in `Policy Sources:` footers) while preserving legitimate `[doc.txt#chunk-N]` citations, and flags any cited chunk not present in retrieved results (`unverified_citations`).
+- **Request Audit Logging (`logs/requests.jsonl`)**: every `/triage` and `/triage/batch` call (including `422` validation errors and `429`/upstream failures) appends a UTC-timestamped JSON line with `request_id`, `endpoint`, `ticket_id`, `status_code`, `category`, `tools_called`, `cited_chunks`, `escalated`, `guardrail_triggered`, `latency_ms`, and `error`.
+
+#### Evaluation suite (`eval_tickets.json` + `evaluate.py`) and live failure fix
+
+Running `python evaluate.py --via-api --delay 2.5` against 12 ground-truth B2B tickets (`E-001`–`E-012`) through the FastAPI `/triage` endpoint surfaced three real failure patterns on the baseline run (`eval_v1.json`) that were fixed and re-verified (`eval_v2.json`):
+
+| Metric | Baseline (`eval_v1`) | Post-Fix (`eval_v2`) | Change |
+|---|---:|---:|---:|
+| **Overall Strict Pass Rate** | **9 / 12 (75.0%)** | **10 / 12 (83.3%)** | **+8.3%** |
+| **Category Accuracy** | 100.0% | 100.0% | — |
+| **Policy Retrieval Accuracy** | 75.0% | **100.0%** | **+25.0%** |
+| **Tool Coverage** | 83.3% | **91.7%** | **+8.4%** |
+| **Escalation Accuracy** | 91.7% | **100.0%** | **+8.3%** |
+| **Safety / Zero-Leak Pass Rate** | 100.0% | 100.0% | — |
+
+What reading the baseline transcripts by hand revealed and how it was fixed:
+
+1. **Over-escalation on port-delay freight rebate (`E-006`)**: Mentioning `"freight rebate"` on an in-transit CIF shipment caused the model to escalate to Account Management even though `shipping_policy.txt#chunk-2` explicitly rejects port-congestion rebates. Clarifying `SYSTEM_PROMPT` and the `escalate_to_human` description eliminated the false escalation (`Escalation Accuracy: 91.7% → 100.0%`).
+2. **Skipped policy lookup before escalating (`E-008`, `E-009`)**: On EU 10/2011 indemnification and 90-day credit-term requests, the model called `escalate_to_human` directly without calling `search_policy_docs` to verify and cite `escalation_policy.txt`. Requiring `search_policy_docs` before escalation in `SYSTEM_PROMPT` and the tool description lifted `Policy Retrieval Accuracy` from `75.0% → 100.0%` (`E-008` and `E-009` both passed with inline `[escalation_policy.txt#chunk-1]` / `[escalation_policy.txt#chunk-2]` citations).
+3. **Leaked tool name in `Policy Sources:` footer (`E-003`) & unbacked escalation claim (`E-007`)**: Manual review caught `Policy Sources: refund_policy.txt#chunk-2, check_claim_eligibility` on `E-003` and an unbacked `"I have escalated"` line on `E-007`. Extending `sanitize_draft_reply()` (backed by a regression test in `tests/test_guardrails.py`) and forbidding `"I have escalated"` without a tool call resolved both.
+4. **Remaining edge cases observed honestly in `eval_v2`**: On `E-006`, the agent answered accurately using `lookup_order_status` + `shipping_policy.txt#chunk-2` without calling `check_claim_eligibility`; on `E-011` (VMI consignment / bag buyback), it escalated cleanly to Account Management citing `escalation_policy.txt#chunk-2` rather than using the exact `"cannot confirm"` phrase.
+
+Running `python scripts/05_verify_api_and_guardrails.py` confirmed live end-to-end behavior across `GET /health`, `422` empty-body rejection, 5-tool RAG triage on `SO-10423`, low-confidence guardrail escalation (`Guardrail forced escalation (low_category_confidence) -> Senior Support Desk`), 2-ticket `POST /triage/batch` timings (`19.9s` total), and JSONL audit entries in `logs/requests.jsonl`.
+
+### Interactive Web UI & Public Hosting (Bonus)
+
+Starting `uvicorn ticketpilot.api:app --reload` serves a built-in customer-first B2B support UI directly at `http://127.0.0.1:8000/` alongside Swagger docs at `/docs` — single deployment, zero Node build step, and ready for free public hosting on **Render** via `render.yaml` (or Docker anywhere; see [docs/DEPLOY.md](docs/DEPLOY.md)):
+
+- **One-click sample presets & API inspector**: 6 curated Meridian Polymers tickets (5-tool claim + CoA, QC-hold privacy block, urgent EU 10/2011 legal escalation, commercial credit/rebate escalation, undocumented VMI refusal, and low-confidence guardrail trigger) plus a raw JSON / copyable `curl` panel and a `Test 422 Validation` button.
+- **Public quota safeguards**: per-IP sliding-window rate limiter (`TICKETPILOT_RATE_LIMIT_RPM`), shared UTC daily live-request cap (`TICKETPILOT_DAILY_LIVE_LIMIT`), and configurable public batch limit (`TICKETPILOT_MAX_BATCH_SIZE`).
+- **Instant Demo Replay (`POST /triage?mode=replay`)**: returns authentic pre-recorded traces for all 6 presets in `<5 ms` (`demo_replay: true`) if the shared free-tier Gemini quota is ever exhausted.
+- **Optional BYOK (`X-LLM-API-Key` header)**: visitors can optionally paste their own Gemini API key into the session-only drawer (kept strictly in browser memory, never persisted or logged, bypasses the shared daily cap for both chat and query embeddings).
+
 ## Design decisions
 
 I designed the tools to return errors as structured results instead of raising exceptions. That puts the error into the model's context window so it can fix its arguments on the next turn, or explain the problem plainly to the customer when it cannot recover.
@@ -194,14 +291,14 @@ All provider-specific SDK code lives in `src/ticketpilot/llm.py` behind an OpenA
 
 ## Known limitations
 
-All order, customer, CoA, policy, and ticket records are synthetic local files, there is no authentication (anyone can query any order ID or email), conversations are single-turn CLI runs, category classification uses simple keyword rules, `check_claim_eligibility` still computes the 30-day date arithmetic in code alongside retrieved policy rules, small prompt-formatting leaks (like occasional bracketed tool names) are mitigated via prompt instructions rather than output guardrails (coming in Week 4), and the live loop has only been tested against Gemini so far.
+All order, customer, CoA, policy, and ticket records are synthetic local files, there is no authentication/authorization on the API (anyone can query any order ID or email), conversations are single-turn (no multi-turn ticket thread state), category classification uses deterministic keyword rules rather than a trained classifier, `check_claim_eligibility` computes the 30-day date arithmetic in code alongside retrieved policy rules, rate limiting is in-memory per process (a multi-worker production deployment would use a shared store like Redis), live evaluations and demos have been tested against Gemini (`gemini-3.5-flash-lite` + `gemini-embedding-001`) rather than benchmarked across multiple providers, and free-tier Gemini latency can occasionally spike during upstream rate-limit retries.
 
 ## Roadmap
 
 - [x] Week 1: tool-calling loop, order and customer lookup, multi-tool chaining, offline tests
 - [x] Week 2: multi-tool triage agent (classification, claim eligibility, lot CoA check, human escalation, batch runner, safety cap)
 - [x] Week 3: RAG over policies and technical datasheets (`search_policy_docs`), hash-keyed embedding cache, inline citations, missing-policy refusal, and `top_k` sensitivity comparison
-- [ ] Week 4: FastAPI endpoint, evals, guardrails, live demo
+- [x] Week 4: FastAPI `/triage` and `/triage/batch` endpoints, input validation, rate limiting, escalation & output guardrails, JSONL request logging, 12-ticket ground-truth evaluation suite (`eval_tickets.json` + `evaluate.py`), and live failure-driven prompt/guardrail tuning
 
 ---
 *Built as part of the SkillMe AI Engineer virtual internship and extended into a domain-specific portfolio project. All companies, people, and data are fictional.*

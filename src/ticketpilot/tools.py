@@ -6,12 +6,14 @@ the model sees and the validation we run cannot get out of sync.
 """
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import json
 import re
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import Any, Callable, Literal
+from typing import Any, Callable, Iterator, Literal
 
 from pydantic import BaseModel, Field
 
@@ -426,6 +428,10 @@ class EscalateToHumanArgs(BaseModel):
 # Tool 7: search_policy_docs (Week 3 RAG)
 # =============================================================================
 _POLICY_INDEX: PolicyIndex | None = None
+_REQUEST_POLICY_INDEX: contextvars.ContextVar[PolicyIndex | None] = contextvars.ContextVar(
+    "ticketpilot_request_policy_index",
+    default=None,
+)
 
 
 def set_policy_index(index: PolicyIndex | None) -> None:
@@ -434,8 +440,21 @@ def set_policy_index(index: PolicyIndex | None) -> None:
     _POLICY_INDEX = index
 
 
+@contextlib.contextmanager
+def policy_index_override(index: PolicyIndex) -> Iterator[None]:
+    """Temporarily bind a request-scoped PolicyIndex (e.g., for per-request BYOK embeddings)."""
+    token = _REQUEST_POLICY_INDEX.set(index)
+    try:
+        yield
+    finally:
+        _REQUEST_POLICY_INDEX.reset(token)
+
+
 def get_policy_index() -> PolicyIndex:
-    """Return the active PolicyIndex, lazily creating one with OpenAICompatEmbedder if unset."""
+    """Return the active PolicyIndex (request-scoped override first, else module singleton)."""
+    scoped = _REQUEST_POLICY_INDEX.get()
+    if scoped is not None:
+        return scoped
     global _POLICY_INDEX
     if _POLICY_INDEX is None:
         from .llm import OpenAICompatEmbedder
@@ -529,8 +548,10 @@ REGISTRY: dict[str, Tool] = {
         name="escalate_to_human",
         description=(
             "Escalate a ticket to a human specialist team. Use whenever a customer requests legal/regulatory "
-            "declarations or indemnification, commercial pricing/rebate/credit-term approvals, or when you "
-            "cannot resolve the issue reliably with the available tools."
+            "declarations or indemnification, commercial contract pricing/volume-rebate/credit-term approvals, "
+            "or when you cannot resolve the issue reliably with the available tools. First call "
+            "search_policy_docs to check escalation boundaries; do NOT escalate routine inquiries already "
+            "answered by policy (such as port-delay freight-rebate exclusions or expired claim windows)."
         ),
         args_model=EscalateToHumanArgs,
         func=escalate_to_human,
