@@ -268,12 +268,22 @@ Running `python scripts/05_verify_api_and_guardrails.py` confirmed live end-to-e
 
 ### Interactive Web UI & Public Hosting (Bonus)
 
+[Watch the 45-second live Web UI walkthrough (MP4)](docs/images/week4_ui_demo.mp4) showing live 5-tool claim + CoA + RAG triage (`SO-10423`), clickable policy citations, QC-hold privacy filtering (`SO-10424`), low-confidence safety guardrail auto-escalation, and the API & Settings drawer.
+
 Starting `uvicorn ticketpilot.api:app --reload` serves a built-in customer-first B2B support UI directly at `http://127.0.0.1:8000/` alongside Swagger docs at `/docs` — single deployment, zero Node build step, and ready for free public hosting on **Render** via `render.yaml` (or Docker anywhere; see [docs/DEPLOY.md](docs/DEPLOY.md)):
 
 - **One-click sample presets & API inspector**: 6 curated Meridian Polymers tickets (5-tool claim + CoA, QC-hold privacy block, urgent EU 10/2011 legal escalation, commercial credit/rebate escalation, undocumented VMI refusal, and low-confidence guardrail trigger) plus a raw JSON / copyable `curl` panel and a `Test 422 Validation` button.
 - **Public quota safeguards**: per-IP sliding-window rate limiter (`TICKETPILOT_RATE_LIMIT_RPM`), shared UTC daily live-request cap (`TICKETPILOT_DAILY_LIVE_LIMIT`), and configurable public batch limit (`TICKETPILOT_MAX_BATCH_SIZE`).
 - **Instant Demo Replay (`POST /triage?mode=replay`)**: returns authentic pre-recorded traces for all 6 presets in `<5 ms` (`demo_replay: true`) if the shared free-tier Gemini quota is ever exhausted.
 - **Optional BYOK (`X-LLM-API-Key` header)**: visitors can optionally paste their own Gemini API key into the session-only drawer (kept strictly in browser memory, never persisted or logged, bypasses the shared daily cap for both chat and query embeddings).
+
+#### Web UI: Policy-grounded claim & CoA reply (`SO-10423`)
+
+![TicketPilot Web UI showing SO-10423 claim eligibility, CoA moisture reading, and clickable inline policy citations](docs/images/week4_ui_claim_rag.png)
+
+#### Web UI: Low-confidence safety guardrail escalation
+
+![TicketPilot Web UI showing low-confidence safety guardrail auto-escalation to Senior Support Desk](docs/images/week4_ui_guardrail.png)
 
 ## Design decisions
 
