@@ -45,7 +45,8 @@ customer message
 | `src/ticketpilot/api.py` | Thin FastAPI service (`GET /`, `GET /health`, `GET /api/presets`, `POST /triage`, `POST /triage/batch`) with Pydantic validation, rate limiting, daily quota cap, Instant Demo Replay, session-only BYOK (`X-LLM-API-Key`), and safe error mapping |
 | `src/ticketpilot/static/` | Built-in zero-build B2B Web UI (`index.html`, `styles.css`, `app.js`) served directly by FastAPI with 6 one-click presets, tool-call pipeline view, clickable policy citations, batch tester, and raw API / `curl` inspector |
 | `src/ticketpilot/demo_presets.py` | 6 curated B2B Meridian Polymers sample tickets + authentic pre-recorded Instant Demo Replay traces for zero-downtime public demos |
-| `render.yaml`, `Dockerfile` & `docs/DEPLOY.md` | One-click Render Free Web Service Blueprint, non-root Docker image, and public deployment guide with quota defaults |
+| `cloudflare-pages/` & `scripts/build_cf_pages.py` | Zero-build Cloudflare Pages bundle (`public/` UI + OpenAPI `/docs`, `functions/` JS mirror with pre-embedded policy chunks) synced from Python for \$0 / card-free hosting |
+| `render.yaml`, `Dockerfile` & `docs/DEPLOY.md` | Deployment options for Cloudflare Pages (free, no card), Render, and Docker |
 | `src/ticketpilot/trace.py` | JSONL tool-call `Tracer` (`traces/runs.jsonl`) and thread-safe API `RequestLogger` (`logs/requests.jsonl`) |
 | `src/ticketpilot/__main__.py` | CLI supporting single-message queries and `--batch` triage runs (with `--show-chunks` retrieval inspection) |
 | `src/ticketpilot/data/` | Fictional B2B resin orders, customer accounts, lot CoAs (`coa.json`), 15 sample tickets (`tickets.json`), and 5 policy/datasheet docs (`policies/*.txt`) |
@@ -270,7 +271,7 @@ Running `python scripts/05_verify_api_and_guardrails.py` confirmed live end-to-e
 
 [Watch the 45-second live Web UI walkthrough (MP4)](docs/images/week4_ui_demo.mp4) showing live 5-tool claim + CoA + RAG triage (`SO-10423`), clickable policy citations, QC-hold privacy filtering (`SO-10424`), low-confidence safety guardrail auto-escalation, and the API & Settings drawer.
 
-Starting `uvicorn ticketpilot.api:app --reload` serves a built-in customer-first B2B support UI directly at `http://127.0.0.1:8000/` alongside Swagger docs at `/docs` — single deployment, zero Node build step, and ready for free public hosting on **Render** via `render.yaml` (or Docker anywhere; see [docs/DEPLOY.md](docs/DEPLOY.md)):
+Starting `uvicorn ticketpilot.api:app --reload` serves a built-in customer-first B2B support UI directly at `http://127.0.0.1:8000/` alongside Swagger docs at `/docs` — single deployment, zero Node build step, and ready for free card-free public hosting on **Cloudflare Pages** via `cloudflare-pages/` (plus Render or Docker; see [docs/DEPLOY.md](docs/DEPLOY.md)):
 
 - **One-click sample presets & API inspector**: 6 curated Meridian Polymers tickets (5-tool claim + CoA, QC-hold privacy block, urgent EU 10/2011 legal escalation, commercial credit/rebate escalation, undocumented VMI refusal, and low-confidence guardrail trigger) plus a raw JSON / copyable `curl` panel and a `Test 422 Validation` button.
 - **Public quota safeguards**: per-IP sliding-window rate limiter (`TICKETPILOT_RATE_LIMIT_RPM`), shared UTC daily live-request cap (`TICKETPILOT_DAILY_LIVE_LIMIT`), and configurable public batch limit (`TICKETPILOT_MAX_BATCH_SIZE`).

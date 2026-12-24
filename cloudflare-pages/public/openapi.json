@@ -1,0 +1,616 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TicketPilot Support Triage API",
+    "description": "AI support ticket triage API and workbench UI for Meridian Polymers (B2B polymer resin supplier) with multi-tool lookups, policy RAG citations, safety guardrails, quota controls, and request logging.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/presets": {
+      "get": {
+        "summary": "Get Presets",
+        "operationId": "get_presets_api_presets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Presets Api Presets Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/triage": {
+      "post": {
+        "summary": "Triage Endpoint",
+        "operationId": "triage_endpoint_triage_post",
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "live",
+                "replay"
+              ],
+              "type": "string",
+              "description": "'live' runs the agent; 'replay' returns a pre-recorded preset trace.",
+              "default": "live",
+              "title": "Mode"
+            },
+            "description": "'live' runs the agent; 'replay' returns a pre-recorded preset trace."
+          },
+          {
+            "name": "X-LLM-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Llm-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TriageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/triage/batch": {
+      "post": {
+        "summary": "Triage Batch Endpoint",
+        "operationId": "triage_batch_endpoint_triage_batch_post",
+        "parameters": [
+          {
+            "name": "X-LLM-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Llm-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchTriageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchTriageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BatchTriageItem": {
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "title": "Ticket Id"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TriageResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticket_id",
+          "ok",
+          "latency_ms"
+        ],
+        "title": "BatchTriageItem"
+      },
+      "BatchTriageRequest": {
+        "properties": {
+          "tickets": {
+            "items": {
+              "$ref": "#/components/schemas/TriageRequest"
+            },
+            "type": "array",
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Tickets",
+            "description": "List of tickets to triage sequentially (capped by TICKETPILOT_MAX_BATCH_SIZE)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "tickets"
+        ],
+        "title": "BatchTriageRequest"
+      },
+      "BatchTriageResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "total_tickets": {
+            "type": "integer",
+            "title": "Total Tickets"
+          },
+          "succeeded": {
+            "type": "integer",
+            "title": "Succeeded"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "total_latency_ms": {
+            "type": "number",
+            "title": "Total Latency Ms"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/BatchTriageItem"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "total_tickets",
+          "succeeded",
+          "failed",
+          "total_latency_ms",
+          "results"
+        ],
+        "title": "BatchTriageResponse"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "error": {
+            "type": "string",
+            "title": "Error"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error",
+          "detail"
+        ],
+        "title": "ErrorDetail"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "PolicyChunkSummary": {
+        "properties": {
+          "chunk_id": {
+            "type": "string",
+            "title": "Chunk Id"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chunk_id"
+        ],
+        "title": "PolicyChunkSummary"
+      },
+      "TriageRequest": {
+        "properties": {
+          "ticket_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id",
+            "description": "Optional client-supplied ticket identifier; auto-generated if omitted."
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Subject",
+            "description": "Support ticket subject line (must be non-empty)."
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 8000,
+            "title": "Body",
+            "description": "Support ticket body text (must be non-empty)."
+          },
+          "customer_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Email",
+            "description": "Optional customer email address for account lookup."
+          },
+          "order_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Id",
+            "description": "Optional sales order ID, e.g. 'SO-10423'."
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "body"
+        ],
+        "title": "TriageRequest"
+      },
+      "TriageResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "ticket_id": {
+            "type": "string",
+            "title": "Ticket Id"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "category_confidence": {
+            "type": "string",
+            "title": "Category Confidence"
+          },
+          "tools_called": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tools Called"
+          },
+          "policy_chunks_retrieved": {
+            "items": {
+              "$ref": "#/components/schemas/PolicyChunkSummary"
+            },
+            "type": "array",
+            "title": "Policy Chunks Retrieved"
+          },
+          "cited_chunks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cited Chunks"
+          },
+          "unverified_citations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unverified Citations"
+          },
+          "escalated": {
+            "type": "boolean",
+            "title": "Escalated"
+          },
+          "escalation_team": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalation Team"
+          },
+          "escalation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalation Reason"
+          },
+          "guardrail_triggered": {
+            "type": "boolean",
+            "title": "Guardrail Triggered"
+          },
+          "guardrail_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Guardrail Reasons"
+          },
+          "steps": {
+            "type": "integer",
+            "title": "Steps"
+          },
+          "hit_step_limit": {
+            "type": "boolean",
+            "title": "Hit Step Limit"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          },
+          "draft_reply": {
+            "type": "string",
+            "title": "Draft Reply"
+          },
+          "demo_replay": {
+            "type": "boolean",
+            "title": "Demo Replay",
+            "default": false
+          },
+          "auth_mode": {
+            "type": "string",
+            "enum": [
+              "server",
+              "byok",
+              "replay"
+            ],
+            "title": "Auth Mode",
+            "default": "server"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "ticket_id",
+          "subject",
+          "category",
+          "category_confidence",
+          "tools_called",
+          "policy_chunks_retrieved",
+          "cited_chunks",
+          "unverified_citations",
+          "escalated",
+          "escalation_team",
+          "escalation_reason",
+          "guardrail_triggered",
+          "guardrail_reasons",
+          "steps",
+          "hit_step_limit",
+          "latency_ms",
+          "draft_reply"
+        ],
+        "title": "TriageResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
