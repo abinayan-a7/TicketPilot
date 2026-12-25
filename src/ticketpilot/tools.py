@@ -212,6 +212,11 @@ CATEGORY_KEYWORDS: dict[str, tuple[str, ...]] = {
 # Tie-break order when two categories match the same number of keywords.
 _CATEGORY_PRIORITY: tuple[str, ...] = ("quality", "billing", "shipping")
 
+# Fallback patterns used ONLY when no primary category keyword matched, so they
+# never skew tie-breaks on multi-keyword billing/quality tickets.
+_ORDER_REF_FALLBACK_RE = re.compile(r"\b(?:so[-\s]?\d{4,}|orders?)\b", re.IGNORECASE)
+_PREDRYING_FALLBACK_RE = re.compile(r"\b(?:pre-?dry(?:ing)?|drying)\b", re.IGNORECASE)
+
 
 def classify_ticket_category(text: str) -> dict[str, Any]:
     """Classify a support ticket into shipping, quality, billing, or other via keyword rules."""
@@ -235,17 +240,29 @@ def classify_ticket_category(text: str) -> dict[str, Any]:
             best_count = count
 
     if best_count == 0:
-        confidence = "low"
+        if _PREDRYING_FALLBACK_RE.search(lowered):
+            best_cat = "quality"
+            confidence = "medium"
+            matched = ["pre-drying"]
+        elif _ORDER_REF_FALLBACK_RE.search(lowered):
+            best_cat = "shipping"
+            confidence = "medium"
+            matched = ["order_ref"]
+        else:
+            confidence = "low"
+            matched = []
     elif best_count >= 2:
         counts = sorted((len(v) for v in matches_by_cat.values()), reverse=True)
         confidence = "high" if counts[0] > counts[1] else "medium"
+        matched = matches_by_cat.get(best_cat, [])
     else:
         confidence = "medium"
+        matched = matches_by_cat.get(best_cat, [])
 
     return {
         "category": best_cat,
         "confidence": confidence,
-        "matched_keywords": matches_by_cat.get(best_cat, []),
+        "matched_keywords": matched,
         "scores": {cat: len(hits) for cat, hits in matches_by_cat.items()},
     }
 

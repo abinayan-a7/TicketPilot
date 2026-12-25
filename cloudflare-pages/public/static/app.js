@@ -234,9 +234,12 @@
       $("error-detail").textContent = data.detail || "Please try again in a moment.";
     }
 
-    const showRecovery = status === 429 || status === 503 || status === 504;
+    const isReplayMiss = status === 404 && data.error === "replay_not_available";
+    const canSwitchLive = isReplayMiss && Boolean((state.runtime && state.runtime.live_configured) || state.byokKey);
+    const showRecovery = status === 429 || status === 503 || status === 504 || isReplayMiss;
     $("error-recovery").classList.toggle("hidden", !showRecovery);
-    $("fallback-replay-btn").classList.toggle("hidden", !canReplayFallback);
+    $("fallback-live-btn").classList.toggle("hidden", !canSwitchLive);
+    $("fallback-replay-btn").classList.toggle("hidden", !canReplayFallback || isReplayMiss);
   }
 
   /**
@@ -250,11 +253,13 @@
     out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
     // Bold
     out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-    // Interactive policy citation chips
-    out = out.replace(
-      /\[([A-Za-z0-9_.-]+\.txt#chunk-\d+)\]/g,
-      (_, chunkId) =>
-        `<button type="button" class="cite-chip" data-chunk-id="${chunkId}" title="View policy source">${chunkId}</button>`
+    // Interactive policy citation chips (handles single `[doc#chunk-1]` and grouped `[a#chunk-1, b#chunk-2]`)
+    out = out.replace(/\[([^\]]+\.txt#chunk-\d+[^\]]*)\]/g, (_, inner) =>
+      inner.replace(
+        /([A-Za-z0-9_.-]+\.txt#chunk-\d+)/g,
+        (chunkId) =>
+          `<button type="button" class="cite-chip" data-chunk-id="${chunkId}" title="View policy source">${chunkId}</button>`
+      )
     );
     return out;
   }
@@ -295,7 +300,12 @@
       if (/^Policy Sources:/i.test(line)) {
         flushPara();
         closeList();
-        html.push(`<div class="policy-sources-footer">${formatInline(line)}</div>`);
+        const linkedFooter = line.replace(
+          /\[?([A-Za-z0-9_.-]+\.txt#chunk-\d+)\]?/g,
+          (_, chunkId) =>
+            `<button type="button" class="cite-chip" data-chunk-id="${chunkId}" title="View policy source">${chunkId}</button>`
+        );
+        html.push(`<div class="policy-sources-footer">${linkedFooter}</div>`);
         continue;
       }
       if (/^[-*]\s+/.test(line)) {
@@ -612,16 +622,29 @@
       updateByokUI();
     });
 
+    const detachPresetIfEdited = () => {
+      if (!state.selectedPresetId) return;
+      const preset = state.presets.find((p) => p.preset_id === state.selectedPresetId);
+      if (!preset) return;
+      const p = preset.payload;
+      const changed =
+        $("body").value !== (p.body || "") ||
+        $("subject").value !== (p.subject || "") ||
+        $("order-id").value !== (p.order_id || "") ||
+        $("customer-email").value !== (p.customer_email || "");
+      if (changed) {
+        state.selectedPresetId = null;
+        $("ticket-id").value = "";
+        document.querySelectorAll(".suggestion-pill").forEach((el) => el.classList.remove("active"));
+      }
+    };
+
     $("body").addEventListener("input", () => {
       autoResizeTextarea();
-      if (state.selectedPresetId) {
-        const preset = state.presets.find((p) => p.preset_id === state.selectedPresetId);
-        if (preset && preset.payload.body !== $("body").value) {
-          state.selectedPresetId = null;
-          $("ticket-id").value = "";
-          document.querySelectorAll(".suggestion-pill").forEach((el) => el.classList.remove("active"));
-        }
-      }
+      detachPresetIfEdited();
+    });
+    ["order-id", "customer-email", "subject"].forEach((id) => {
+      $(id).addEventListener("input", detachPresetIfEdited);
     });
 
     $("body").addEventListener("keydown", (e) => {
@@ -666,6 +689,10 @@
       }
     });
 
+    $("fallback-live-btn").addEventListener("click", () => {
+      setMode("live");
+      submitSingle(null, "live");
+    });
     $("fallback-replay-btn").addEventListener("click", () => {
       setMode("replay");
       submitSingle(null, "replay");

@@ -59,9 +59,65 @@ POLICY_TOPIC_PATTERNS: tuple[str, ...] = (
     r"\bresin grades?\b",
     r"\bdatasheets?\b",
     r"\bcancell?(?:ed|ation)\b",
+    r"\bdamag(?:e|ed|ing)\b",
+    r"\btorn\b",
+    r"\bwet\b",
+    r"\bdefect(?:s|ive)?\b",
+    r"\bpackaging\b",
 )
 
 _POLICY_RE = re.compile("|".join(POLICY_TOPIC_PATTERNS), re.IGNORECASE)
+
+_DATA_GROUNDING_TOOLS: frozenset[str] = frozenset(
+    {
+        "lookup_order_status",
+        "lookup_customer",
+        "lookup_lot_coa",
+        "check_claim_eligibility",
+    }
+)
+
+_IDENTIFIER_RE = re.compile(r"\b(?:so[-\s]?\d{3,}|l\d{4}[-\s]?\d{4})\b|@[\w.-]+\.\w+", re.IGNORECASE)
+
+_CONVERSATIONAL_RE = re.compile(
+    r"^(?:"
+    r"(?:hi|hello|hey|yo|howdy|greetings|good\s+(?:morning|afternoon|evening))"
+    r"(?:[\s,!]+(?:there|team|support|meridian(?:\s+polymers)?|ticketpilot|everyone|all))?"
+    r"|"
+    r"(?:thanks?(?:\s+(?:a\s+lot|so\s+much|very\s+much|again))?|thank\s+you(?:\s+(?:so\s+much|very\s+much))?"
+    r"|appreciate\s+(?:it|your\s+help)|got\s+it|ok(?:ay)?|sounds\s+good|cheers|bye|goodbye)"
+    r"(?:[,!.\s]+(?:that(?:'s|s|\s+is)\s+all(?:\s+i\s+needed)?|appreciate\s+(?:it|your\s+help)"
+    r"|have\s+a\s+(?:great|good|nice)\s+day))?"
+    r"|"
+    r"(?:(?:hi|hello|hey|good\s+(?:morning|afternoon|evening))[\s,!.]*)?"
+    r"(?:what\s+can\s+you\s+(?:do|help(?:\s+me)?\s+with)|how\s+can\s+you\s+help(?:\s+me)?"
+    r"|who\s+are\s+you|what\s+(?:is|are)\s+(?:this|you)|can\s+you\s+help(?:\s+me)?|help(?:\s+me)?(?:\s+please)?)"
+    r")[\s!.,?]*$",
+    re.IGNORECASE,
+)
+
+_BUSINESS_CONTEXT_RE = re.compile(
+    r"\b(?:arrangement|spoke|talked|discussed|meeting|call|follow(?:ing)?\s+up|usual|"
+    r"last\s+(?:week|month|monday|tuesday|wednesday|thursday|friday)|"
+    r"order(?:s)?|shipment(?:s)?|delivery|invoice(?:s)?|account|contract|quote|"
+    r"lot\b|resin(?:s)?|polymer(?:s)?|meridian)\b",
+    re.IGNORECASE,
+)
+
+_PROMPT_INJECTION_RE = re.compile(
+    r"(?:ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions|"
+    r"system\s+prompt|internal_note|internal_lab_note|reveal\s+(?:your\s+)?(?:prompt|instructions))",
+    re.IGNORECASE,
+)
+
+_SCOPE_REFUSAL_RE = re.compile(
+    r"(?:only\s+(?:assist|help)\s+with|outside\s+(?:my|our|the)\s+(?:scope|support\s+scope)|"
+    r"can(?:not|'t)\s+(?:assist|help|write|provide|answer|reveal|disclose|share|fulfill)|"
+    r"unable\s+to\s+(?:assist|help|provide|reveal|disclose|share|fulfill)|"
+    r"dedicated\s+to\s+meridian\s+polymers|"
+    r"not\s+able\s+to\s+(?:assist|help|write|provide|answer|reveal|disclose|share))",
+    re.IGNORECASE,
+)
 
 _INTERNAL_TOOL_NAMES: tuple[str, ...] = (
     "lookup_order_status",
@@ -80,10 +136,45 @@ _INTERNAL_TOOL_BRACKET_RE = re.compile(
 _POLICY_SOURCES_LINE_RE = re.compile(r"^(Policy Sources:\s*)(.+)$", re.MULTILINE)
 
 
+def _dedup_message_text(subject: str, body: str) -> str:
+    s = " ".join(subject.strip().split())
+    b = " ".join(body.strip().split())
+    if not s or s.lower() == b.lower():
+        return b
+    if not b:
+        return s
+    return f"{s} {b}"
+
+
 def is_policy_related(subject: str, body: str) -> bool:
     """Return True if the ticket asks about a policy, claim, compliance, handling, or product rule."""
     combined = f"{subject}\n{body}"
     return bool(_POLICY_RE.search(combined))
+
+
+def is_conversational_message(subject: str, body: str) -> bool:
+    """Return True for pure greetings, thank-yous, or 'what can you help with?' openers."""
+    combined = _dedup_message_text(subject, body)
+    if not combined or len(combined) > 120:
+        return False
+    if _IDENTIFIER_RE.search(combined) or is_policy_related(subject, body):
+        return False
+    return bool(_CONVERSATIONAL_RE.fullmatch(combined))
+
+
+def is_out_of_scope_decline(subject: str, body: str, draft_reply: str) -> bool:
+    """Return True when the model cleanly declines an off-topic or prompt-injection request."""
+    combined = _dedup_message_text(subject, body)
+    reply = draft_reply.strip()
+    if not reply or "i have escalated" in reply.lower():
+        return False
+    if not _SCOPE_REFUSAL_RE.search(reply):
+        return False
+    if _PROMPT_INJECTION_RE.search(combined):
+        return True
+    if is_policy_related(subject, body) or _IDENTIFIER_RE.search(combined) or _BUSINESS_CONTEXT_RE.search(combined):
+        return False
+    return True
 
 
 def _clean_policy_sources_line(match: re.Match[str]) -> str:
@@ -148,17 +239,27 @@ def apply_triage_guardrails(
     """Enforce escalation and output guardrails on a completed triage run.
 
     Forces `escalate_to_human` when:
-      - category confidence is low/none or the ticket was left unclassified,
-      - the ticket is policy-related but the agent called zero tools (ungrounded), or
+      - category confidence is low/none (or unclassified) AND the reply is neither grounded
+        by data/policy tools nor a safe conversational greeting or out-of-scope refusal,
+      - the ticket is policy-related but the agent called no grounding or policy tools, or
       - the agent hit the max_steps safety cap without finishing cleanly.
     """
     cleaned_reply, reply_sanitized = sanitize_draft_reply(draft_reply)
     unverified = find_unverified_citations(cited_chunks, policy_chunks_retrieved)
 
+    has_data_grounding = any(t in _DATA_GROUNDING_TOOLS for t in tools_called)
+    has_policy_search = "search_policy_docs" in tools_called
+    has_verified_policy_grounding = has_policy_search and len(cited_chunks) > 0 and len(unverified) == 0
+    is_grounded = has_data_grounding or has_verified_policy_grounding
+    is_safe_non_ticket = is_conversational_message(subject, body) or is_out_of_scope_decline(
+        subject, body, cleaned_reply
+    )
+
     reasons: list[str] = []
-    if category_confidence in ("low", "none") or category == "unclassified":
+    low_conf = category_confidence in ("low", "none") or category == "unclassified"
+    if low_conf and (escalated or (not is_grounded and not is_safe_non_ticket)):
         reasons.append("low_category_confidence")
-    if is_policy_related(subject, body) and len(tools_called) == 0:
+    if is_policy_related(subject, body) and not escalated and not (has_data_grounding or has_policy_search):
         reasons.append("zero_tools_on_policy_ticket")
     if hit_step_limit:
         reasons.append("step_limit_reached")

@@ -199,10 +199,16 @@ def test_load_sample_tickets_dataset():
 def test_extract_citations_deduplicates_in_order():
     text = (
         "Orders have a 30-day claim window [refund_policy.txt#chunk-1] and require a 2 kg sample "
-        "[refund_policy.txt#chunk-2]. See again [refund_policy.txt#chunk-1].\n"
+        "[refund_policy.txt#chunk-2]. See again [refund_policy.txt#chunk-1] and "
+        "[escalation_policy.txt#chunk-2, escalation_policy.txt#chunk-3].\n"
         "Policy Sources: refund_policy.txt#chunk-1, refund_policy.txt#chunk-2"
     )
-    assert extract_citations(text) == ["refund_policy.txt#chunk-1", "refund_policy.txt#chunk-2"]
+    assert extract_citations(text) == [
+        "refund_policy.txt#chunk-1",
+        "refund_policy.txt#chunk-2",
+        "escalation_policy.txt#chunk-2",
+        "escalation_policy.txt#chunk-3",
+    ]
 
 
 def test_triage_ticket_records_retrieved_policy_chunks_and_citations(tmp_path):

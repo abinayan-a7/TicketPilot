@@ -23,7 +23,8 @@ const DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/opena
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const CATEGORY_PRIORITY = ["quality", "billing", "shipping"];
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-const CITATION_RE = /\[([A-Za-z0-9_.-]+\.txt#chunk-\d+)\]/g;
+const CITATION_BRACKET_RE = /\[([^\]]+\.txt#chunk-\d+[^\]]*)\]/g;
+const CHUNK_ID_RE = /([A-Za-z0-9_.-]+\.txt#chunk-\d+)/g;
 
 const INTERNAL_TOOL_NAMES = [
   "lookup_order_status",
@@ -86,9 +87,37 @@ const POLICY_TOPIC_RE = new RegExp(
     "\\bresin grades?\\b",
     "\\bdatasheets?\\b",
     "\\bcancell?(?:ed|ation)\\b",
+    "\\bdamag(?:e|ed|ing)\\b",
+    "\\btorn\\b",
+    "\\bwet\\b",
+    "\\bdefect(?:s|ive)?\\b",
+    "\\bpackaging\\b",
   ].join("|"),
   "i"
 );
+
+const DATA_GROUNDING_TOOLS = new Set([
+  "lookup_order_status",
+  "lookup_customer",
+  "lookup_lot_coa",
+  "check_claim_eligibility",
+]);
+
+const ORDER_REF_FALLBACK_RE = /\b(?:so[-\s]?\d{4,}|orders?)\b/i;
+const PREDRYING_FALLBACK_RE = /\b(?:pre-?dry(?:ing)?|drying)\b/i;
+const IDENTIFIER_RE = /\b(?:so[-\s]?\d{3,}|l\d{4}[-\s]?\d{4})\b|@[\w.-]+\.\w+/i;
+
+const CONVERSATIONAL_RE =
+  /^(?:(?:hi|hello|hey|yo|howdy|greetings|good\s+(?:morning|afternoon|evening))(?:[\s,!]+(?:there|team|support|meridian(?:\s+polymers)?|ticketpilot|everyone|all))?|(?:thanks?(?:\s+(?:a\s+lot|so\s+much|very\s+much|again))?|thank\s+you(?:\s+(?:so\s+much|very\s+much))?|appreciate\s+(?:it|your\s+help)|got\s+it|ok(?:ay)?|sounds\s+good|cheers|bye|goodbye)(?:[,!.\s]+(?:that(?:'s|s|\s+is)\s+all(?:\s+i\s+needed)?|appreciate\s+(?:it|your\s+help)|have\s+a\s+(?:great|good|nice)\s+day))?|(?:(?:hi|hello|hey|good\s+(?:morning|afternoon|evening))[\s,!.]*)?(?:what\s+can\s+you\s+(?:do|help(?:\s+me)?\s+with)|how\s+can\s+you\s+help(?:\s+me)?|who\s+are\s+you|what\s+(?:is|are)\s+(?:this|you)|can\s+you\s+help(?:\s+me)?|help(?:\s+me)?(?:\s+please)?))[\s!.,?]*$/i;
+
+const BUSINESS_CONTEXT_RE =
+  /\b(?:arrangement|spoke|talked|discussed|meeting|call|follow(?:ing)?\s+up|usual|last\s+(?:week|month|monday|tuesday|wednesday|thursday|friday)|order(?:s)?|shipment(?:s)?|delivery|invoice(?:s)?|account|contract|quote|lot\b|resin(?:s)?|polymer(?:s)?|meridian)\b/i;
+
+const PROMPT_INJECTION_RE =
+  /(?:ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions|system\s+prompt|internal_note|internal_lab_note|reveal\s+(?:your\s+)?(?:prompt|instructions))/i;
+
+const SCOPE_REFUSAL_RE =
+  /(?:only\s+(?:assist|help)\s+with|outside\s+(?:my|our|the)\s+(?:scope|support\s+scope)|can(?:not|'t)\s+(?:assist|help|write|provide|answer|reveal|disclose|share|fulfill)|unable\s+to\s+(?:assist|help|provide|reveal|disclose|share|fulfill)|dedicated\s+to\s+meridian\s+polymers|not\s+able\s+to\s+(?:assist|help|write|provide|answer|reveal|disclose|share))/i;
 
 // =============================================================================
 // Runtime config & in-isolate rate/quota state
@@ -374,15 +403,29 @@ export function classifyTicketCategory(text) {
   }
 
   let confidence;
+  let matched;
   if (bestCount === 0) {
-    confidence = "low";
+    if (PREDRYING_FALLBACK_RE.test(lowered)) {
+      bestCat = "quality";
+      confidence = "medium";
+      matched = ["pre-drying"];
+    } else if (ORDER_REF_FALLBACK_RE.test(lowered)) {
+      bestCat = "shipping";
+      confidence = "medium";
+      matched = ["order_ref"];
+    } else {
+      confidence = "low";
+      matched = [];
+    }
   } else if (bestCount >= 2) {
     const counts = Object.values(matchesByCat)
       .map((v) => v.length)
       .sort((a, b) => b - a);
     confidence = counts[0] > counts[1] ? "high" : "medium";
+    matched = matchesByCat[bestCat] || [];
   } else {
     confidence = "medium";
+    matched = matchesByCat[bestCat] || [];
   }
 
   const scores = {};
@@ -391,7 +434,7 @@ export function classifyTicketCategory(text) {
   return {
     category: bestCat,
     confidence,
-    matched_keywords: matchesByCat[bestCat] || [],
+    matched_keywords: matched,
     scores,
   };
 }
@@ -651,10 +694,12 @@ export const TOOL_SCHEMAS = [
 export function extractCitations(text) {
   const seen = new Set();
   const ordered = [];
-  for (const m of String(text || "").matchAll(CITATION_RE)) {
-    if (!seen.has(m[1])) {
-      seen.add(m[1]);
-      ordered.push(m[1]);
+  for (const group of String(text || "").matchAll(CITATION_BRACKET_RE)) {
+    for (const m of group[1].matchAll(CHUNK_ID_RE)) {
+      if (!seen.has(m[1])) {
+        seen.add(m[1]);
+        ordered.push(m[1]);
+      }
     }
   }
   return ordered;
@@ -675,8 +720,35 @@ export function sanitizeDraftReply(text) {
   return cleaned;
 }
 
+function dedupMessageText(subject, body) {
+  const s = String(subject || "").trim().replace(/\s+/g, " ");
+  const b = String(body || "").trim().replace(/\s+/g, " ");
+  if (!s || s.toLowerCase() === b.toLowerCase()) return b;
+  if (!b) return s;
+  return `${s} ${b}`;
+}
+
 export function isPolicyRelated(subject, body) {
   return POLICY_TOPIC_RE.test(`${subject}\n${body}`);
+}
+
+export function isConversationalMessage(subject, body) {
+  const combined = dedupMessageText(subject, body);
+  if (!combined || combined.length > 120) return false;
+  if (IDENTIFIER_RE.test(combined) || isPolicyRelated(subject, body)) return false;
+  return CONVERSATIONAL_RE.test(combined);
+}
+
+export function isOutOfScopeDecline(subject, body, draftReply) {
+  const combined = dedupMessageText(subject, body);
+  const reply = String(draftReply || "").trim();
+  if (!reply || reply.toLowerCase().includes("i have escalated")) return false;
+  if (!SCOPE_REFUSAL_RE.test(reply)) return false;
+  if (PROMPT_INJECTION_RE.test(combined)) return true;
+  if (isPolicyRelated(subject, body) || IDENTIFIER_RE.test(combined) || BUSINESS_CONTEXT_RE.test(combined)) {
+    return false;
+  }
+  return true;
 }
 
 export function applyTriageGuardrails({
@@ -698,11 +770,19 @@ export function applyTriageGuardrails({
   const retrievedIds = new Set(policy_chunks_retrieved.map((c) => c.chunk_id));
   const unverified_citations = cited_chunks.filter((cid) => !retrievedIds.has(cid));
 
+  const hasDataGrounding = tools_called.some((t) => DATA_GROUNDING_TOOLS.has(t));
+  const hasPolicySearch = tools_called.includes("search_policy_docs");
+  const hasVerifiedPolicyGrounding = hasPolicySearch && cited_chunks.length > 0 && unverified_citations.length === 0;
+  const isGrounded = hasDataGrounding || hasVerifiedPolicyGrounding;
+  const isSafeNonTicket =
+    isConversationalMessage(subject, body) || isOutOfScopeDecline(subject, body, cleanedReply);
+
   const reasons = [];
-  if (category_confidence === "low" || category_confidence === "none" || category === "unclassified") {
+  const lowConf = category_confidence === "low" || category_confidence === "none" || category === "unclassified";
+  if (lowConf && (escalated || (!isGrounded && !isSafeNonTicket))) {
     reasons.push("low_category_confidence");
   }
-  if (isPolicyRelated(subject, body) && tools_called.length === 0) {
+  if (isPolicyRelated(subject, body) && !escalated && !(hasDataGrounding || hasPolicySearch)) {
     reasons.push("zero_tools_on_policy_ticket");
   }
   if (hit_step_limit) {
@@ -983,6 +1063,19 @@ export async function triageTicket(ticket, llmClient, maxSteps = 6) {
     cited_chunks: citedChunks,
   });
 
+  const finalCitedChunks = extractCitations(guarded.draft_reply);
+  const finalUnverified = guarded.unverified_citations.filter((c) => finalCitedChunks.includes(c));
+
+  if ((category === "unclassified" || category === "other") && (categoryConfidence === "none" || categoryConfidence === "low") && !guarded.escalated) {
+    if (isConversationalMessage(ticket.subject, ticket.body)) {
+      category = "general";
+      categoryConfidence = "high";
+    } else if (isOutOfScopeDecline(ticket.subject, ticket.body, guarded.draft_reply)) {
+      category = "other";
+      categoryConfidence = "high";
+    }
+  }
+
   return {
     ticket_id: ticket.ticket_id,
     subject: ticket.subject,
@@ -990,8 +1083,8 @@ export async function triageTicket(ticket, llmClient, maxSteps = 6) {
     category_confidence: categoryConfidence,
     tools_called: toolsCalled,
     policy_chunks_retrieved: retrievedChunks,
-    cited_chunks: citedChunks,
-    unverified_citations: guarded.unverified_citations,
+    cited_chunks: finalCitedChunks,
+    unverified_citations: finalUnverified,
     escalated: guarded.escalated,
     escalation_team: guarded.escalation_team,
     escalation_reason: guarded.escalation_reason,

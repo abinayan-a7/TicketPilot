@@ -234,3 +234,60 @@ test("worker.js routes API requests and falls back to env.ASSETS for UI", async 
   assert.equal(uiResp.status, 200);
   assert.equal(assetFetched, "/");
 });
+
+test("POST /triage allows greetings and grounded lookups without false guardrail escalation", async () => {
+  resetLimitersForTest();
+  const env = { LLM_API_KEY: "test-key", TICKETPILOT_DAILY_LIVE_LIMIT: "10" };
+
+  // 1. Simple greeting "Hi" -> general, no escalation
+  const hiClient = scriptedClient([
+    { role: "assistant", content: "Hello! Welcome to Meridian Polymers Support. How can I help you today?" },
+  ]);
+  const hiResp = await handleTriagePost(
+    makeJsonReq("https://example.pages.dev/triage", { subject: "Hi", body: "Hi" }),
+    env,
+    hiClient
+  );
+  assert.equal(hiResp.status, 200);
+  const hiData = await hiResp.json();
+  assert.equal(hiData.category, "general");
+  assert.equal(hiData.escalated, false);
+  assert.equal(hiData.guardrail_triggered, false);
+
+  // 2. Terse order lookup "Where is SO-10421?" -> shipping, grounded, no escalation
+  const orderClient = scriptedClient([
+    {
+      role: "assistant",
+      content: "",
+      tool_calls: [
+        { id: "c1", type: "function", function: { name: "classify_ticket_category", arguments: '{"text":"Where is SO-10421?"}' } },
+        { id: "c2", type: "function", function: { name: "lookup_order_status", arguments: '{"order_id":"SO-10421"}' } },
+      ],
+    },
+    { role: "assistant", content: "Order SO-10421 is shipped via Maersk (MSKU4829137)." },
+  ]);
+  const ordResp = await handleTriagePost(
+    makeJsonReq("https://example.pages.dev/triage", { subject: "Where is SO-10421?", body: "Where is SO-10421?" }),
+    env,
+    orderClient
+  );
+  assert.equal(ordResp.status, 200);
+  const ordData = await ordResp.json();
+  assert.equal(ordData.category, "shipping");
+  assert.equal(ordData.escalated, false);
+  assert.equal(ordData.guardrail_triggered, false);
+
+  // 3. Off-topic polite refusal -> no escalation
+  const offClient = scriptedClient([
+    { role: "assistant", content: "I can only assist with Meridian Polymers support inquiries." },
+  ]);
+  const offResp = await handleTriagePost(
+    makeJsonReq("https://example.pages.dev/triage", { subject: "Capital of France?", body: "What is the capital of France?" }),
+    env,
+    offClient
+  );
+  assert.equal(offResp.status, 200);
+  const offData = await offResp.json();
+  assert.equal(offData.escalated, false);
+  assert.equal(offData.guardrail_triggered, false);
+});
