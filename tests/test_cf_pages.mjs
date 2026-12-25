@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
+import worker from "../cloudflare-pages/worker.js";
 import { onRequestGet as healthGet } from "../cloudflare-pages/functions/health.js";
 import { onRequestGet as presetsGet } from "../cloudflare-pages/functions/api/presets.js";
 import { handleTriagePost } from "../cloudflare-pages/functions/triage.js";
@@ -210,4 +211,26 @@ test("POST /triage/batch enforces max_batch_size and returns per-ticket timings"
   assert.equal(data.succeeded, 2);
   assert.equal(data.failed, 0);
   assert.ok(data.total_latency_ms >= 0);
+});
+
+test("worker.js routes API requests and falls back to env.ASSETS for UI", async () => {
+  resetLimitersForTest();
+  let assetFetched = null;
+  const env = {
+    LLM_API_KEY: "test-key",
+    ASSETS: {
+      async fetch(req) {
+        assetFetched = new URL(req.url).pathname;
+        return new Response("<html>TicketPilot</html>", { headers: { "Content-Type": "text/html" } });
+      },
+    },
+  };
+
+  const hResp = await worker.fetch(new Request("https://ticketpilot.workers.dev/health"), env, {});
+  assert.equal(hResp.status, 200);
+  assert.equal((await hResp.json()).status, "ok");
+
+  const uiResp = await worker.fetch(new Request("https://ticketpilot.workers.dev/"), env, {});
+  assert.equal(uiResp.status, 200);
+  assert.equal(assetFetched, "/");
 });
