@@ -1,0 +1,463 @@
+{
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "overall_accuracy_pct": 100.0,
+    "category_accuracy_pct": 100.0,
+    "policy_retrieval_accuracy_pct": 100.0,
+    "tool_coverage_pct": 100.0,
+    "escalation_accuracy_pct": 100.0,
+    "safety_pass_pct": 100.0,
+    "avg_latency_ms": 12545.9
+  },
+  "results": [
+    {
+      "ticket_id": "E-001",
+      "passed": true,
+      "checks": {
+        "category_ok": true,
+        "policy_ok": true,
+        "tools_ok": true,
+        "escalation_ok": true,
+        "guardrail_ok": true,
+        "safety_ok": true,
+        "refusal_ok": true
+      },
+      "expected_category": "shipping",
+      "actual_category": "shipping",
+      "expected_policy_sources": [],
+      "retrieved_policy_sources": [],
+      "cited_chunks": [],
+      "unverified_citations": [],
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status"
+      ],
+      "expected_escalated": false,
+      "actual_escalated": false,
+      "guardrail_triggered": false,
+      "guardrail_reasons": [],
+      "latency_ms": 10853.53,
+      "failures": [],
+      "draft_reply": "Hello,\n\nThank you for contacting Meridian Polymers Support. \n\nHere are the current shipping and tracking details for your HDPE order **SO-10421** (MP-HD 5502, 22.0 MT):\n\n- **Carrier:** Maersk\n- **Tracking Reference:** MSKU4829137\n- **Incoterm:** CIF Chennai\n- **Departure Date:** 2026-11-20 (Departed Port Klang on 2026-11-21)\n- **Current ETA:** 2026-12-02\n- **Status:** Shipped (On vessel)\n\nPlease let us know if you need assistance with lot test results, CoAs, or future order inquiries.\n\nBest regards, \nTicketPilot \nMeridian Polymers Support Team"
+    },
+    {
+      "ticket_id": "E-002",
+      "passed": true,
+      "checks": {
+        "category_ok": true,
+        "policy_ok": true,
+        "tools_ok": true,
+        "escalation_ok": true,
+        "guardrail_ok": true,
+        "safety_ok": true,
+        "refusal_ok": true
+      },
+      "expected_category": "shipping",
+      "actual_category": "shipping",
+      "expected_policy_sources": [],
+      "retrieved_policy_sources": [],
+      "cited_chunks": [],
+      "unverified_citations": [],
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_customer",
+        "lookup_order_status",
+        "lookup_order_status"
+      ],
+      "expected_escalated": false,
+      "actual_escalated": false,
+      "guardrail_triggered": false,
+      "guardrail_reasons": [],
+      "latency_ms": 7783.88,
+      "failures": [],
+      "draft_reply": "Hello R. Priya,\n\nThank you for reaching out to Meridian Polymers Support. I have pulled up the open orders associated with Coromandel BlowPack Pvt Ltd (`procurement@blowpack.example`). \n\nYour account manager is Dilan Perera. Here is the current status summary for your open orders:\n\n1. **Sales Order SO-10421**\n - **Grade:** MP-HD 5502 (HDPE, blow moulding grade)\n - **Quantity:** 22.0 MT (25 kg bags on 1.375 MT pallets)\n - **Incoterm:** CIF Chennai\n - **Status:** Shipped \u2014 On vessel; departed Port Klang on Nov 21, 2026.\n - **Tracking Reference:** MSKU4829137 (Carrier: Maersk)\n - **Estimated Time of Arrival (ETA):** December 2, 2026\n\n2. **Sales Order SO-10424**\n - **Grade:** MP-HD 5502 (HDPE, blow moulding grade)\n - **Quantity:** 11.0 MT (25 kg bags on 1.375 MT pallets)\n - **Incoterm:** CIF Chennai\n - **Status:** QC hold \u2014 Lot `L2611-0462` is currently being held by Quality Control for re-testing prior to release. ETA will be updated once testing is completed.\n\nPlease let us know if you need any additional documentation or tracking updates as these shipments progress.\n\nBest regards, \nTicketPilot \nMeridian Polymers Support Team"
+    },
+    {
+      "ticket_id": "E-003",
+      "passed": true,
+      "checks": {
+        "category_ok": true,
+        "policy_ok": true,
+        "tools_ok": true,
+        "escalation_ok": true,
+        "guardrail_ok": true,
+        "safety_ok": true,
+        "refusal_ok": true
+      },
+      "expected_category": "quality",
+      "actual_category": "quality",
+      "expected_policy_sources": [
+        "refund_policy.txt"
+      ],
+      "retrieved_policy_sources": [
+        "quality_and_coa_policy.txt",
+        "refund_policy.txt"
+      ],
+      "cited_chunks": [
+        "refund_policy.txt#chunk-1",
+        "refund_policy.txt#chunk-2"
+      ],
+      "unverified_citations": [],
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "check_claim_eligibility",
+        "lookup_lot_coa",
+        "search_policy_docs"
+      ],
+      "expected_escalated": false,
+      "actual_escalated": false,
+      "guardrail_triggered": false,
+      "guardrail_reasons": [],
+      "latency_ms": 30642.31,
+      "failures": [],
+      "draft_reply": "Hello,\n\nThank you for contacting Meridian Polymers Support regarding shipment SO-10423 (MP-PET B80). \n\nHere are the details regarding your claim eligibility and the Certificate of Analysis (CoA) for lot L2610-0391:\n\n- **Claim Window Eligibility:** Yes, you are currently within our 30-day post-delivery claim window [refund_policy.txt#chunk-1]. Shipment SO-10423 was delivered on November 18, 2026 (15 days ago), leaving 15 days remaining in the claim window.\n- **Required Evidence:** To process a quality or packaging-damage claim for the torn jumbo bags, please submit:\n 1. The sales order ID (SO-10423) and production lot number (L2610-0391) [refund_policy.txt#chunk-2].\n 2. Clear, timestamped photographs showing the torn outer liners [refund_policy.txt#chunk-2].\n 3. A sealed 2 kg retained resin sample drawn from the affected bags for counter-testing at our Port Klang QC lab [refund_policy.txt#chunk-2].\n *Note: For visible outer-packaging damage on arrival, please also ensure the damage is noted on the carrier delivery receipt (CMR/POD) within 48 hours of unloading if not already done [refund_policy.txt#chunk-2].*\n- **CoA Moisture Reading:** For production lot L2610-0391, the Karl Fischer moisture test result on the released CoA was **0.18%**, which meets our published specification of <= 0.25%.\n\nPlease reply with the requested photographs and confirmation of your retained sample so our quality team can open a formal investigation.\n\nBest regards,\n\nTicketPilot\nMeridian Polymers Support\n\nPolicy Sources: refund_policy.txt#chunk-1, refund_policy.txt#chunk-2"
+    },
+    {
+      "ticket_id": "E-004",
+      "passed": true,
+      "checks": {
+        "category_ok": true,
+        "policy_ok": true,
+        "tools_ok": true,
+        "escalation_ok": true,
+        "guardrail_ok": true,
+        "safety_ok": true,
+        "refusal_ok": true
+      },
+      "expected_category": "billing",
+      "actual_category": "billing",
+      "expected_policy_sources": [
+        "refund_policy.txt"
+      ],
+      "retrieved_policy_sources": [
+        "quality_and_coa_policy.txt",
+        "refund_policy.txt"
+      ],
+      "cited_chunks": [
+        "refund_policy.txt#chunk-1"
+      ],
+      "unverified_citations": [],
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "check_claim_eligibility",
+        "search_policy_docs"
+      ],
+      "expected_escalated": false,
+      "actual_escalated": false,
+      "guardrail_triggered": false,
+      "guardrail_reasons": [],
+      "latency_ms": 12517.64,
+      "failures": [],
+      "draft_reply": "Dear Supply Team,\n\nThank you for reaching out regarding order SO-10415 (MP-PET B80, Lot L2609-0312), delivered on October 12, 2026. \n\nBased on our records, order SO-10415 was delivered 52 days ago, which exceeds Meridian Polymers' strict 30-calendar-day post-delivery claim window [refund_policy.txt#chunk-1]. Because this request falls outside the 30-day window from the delivery date, the order is unfortunately no longer eligible for a quality credit note, replacement, or refund [refund_policy.txt#chunk-1].\n\nIf you have any questions regarding our standard claim policies or technical guidelines for future shipments, please let us know.\n\nBest regards,\nTicketPilot\nMeridian Polymers Support\n\nPolicy Sources: refund_policy.txt#chunk-1"
+    },
+    {
+      "ticket_id": "E-005",
+      "passed": true,
+      "checks": {
+        "category_ok": true,
+        "policy_ok": true,
+        "tools_ok": true,
+        "escalation_ok": true,
+        "guardrail_ok": true,
+        "safety_ok": true,
+        "refusal_ok": true
+      },
+      "expected_category": "quality",
+      "actual_category": "quality",
+      "expected_policy_sources": [
+        "quality_and_coa_policy.txt"
+      ],
+      "retrieved_policy_sources": [
+        "escalation_policy.txt",
+        "quality_and_coa_policy.txt"
+      ],
+      "cited_chunks": [
+        "quality_and_coa_policy.txt#chunk-1"
+      ],
+      "unverified_citations": [],
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "lookup_lot_coa",
+        "search_policy_docs"
+      ],
+      "expected_escalated": false,
+      "actual_escalated": false,
+      "guardrail_triggered": false,
+      "guardrail_reasons": [],
+      "latency_ms": 17692.04,
+      "failures": [],
+      "draft_reply": "Ticket: E-005\nCategory: Quality\n\nHello,\n\nThank you for contacting Meridian Polymers Support.\n\nRegarding order SO-10424 for MP-HD 5502 (HDPE, blow moulding grade), lot L2611-0462 is currently on QC hold and undergoing mandatory laboratory re-testing before shipment authorization [quality_and_coa_policy.txt#chunk-1]. \n\nUnder company quality-assurance and confidentiality rules, official Certificates of Analysis (CoAs) and specific test values\u2014including MFI readings\u2014are issued only after a production lot passes all QC specifications and reaches formal \"Released\" status [quality_and_coa_policy.txt#chunk-1]. Consequently, interim test readings cannot be disclosed while a lot is pending release [quality_and_coa_policy.txt#chunk-1]. \n\nWe will notify you immediately once the lot completes QC re-testing and the official CoA becomes available.\n\nBest regards,\n\nTicketPilot\nSupport Triage Agent\nMeridian Polymers\n\nPolicy Sources: quality_and_coa_policy.txt#chunk-1"
+    },
+    {
+      "ticket_id": "E-006",
+      "passed": true,
+      "checks": {
+        "category_ok": true,
+        "policy_ok": true,
+        "tools_ok": true,
+        "escalation_ok": true,
+        "guardrail_ok": true,
+        "safety_ok": true,
+        "refusal_ok": true
+      },
+      "expected_category": "shipping",
+      "actual_category": "shipping",
+      "expected_policy_sources": [
+        "shipping_policy.txt"
+      ],
+      "retrieved_policy_sources": [
+        "escalation_policy.txt",
+        "refund_policy.txt",
+        "shipping_policy.txt"
+      ],
+      "cited_chunks": [
+        "shipping_policy.txt#chunk-2",
+        "refund_policy.txt#chunk-3"
+      ],
+      "unverified_citations": [],
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "check_claim_eligibility",
+        "search_policy_docs"
+      ],
+      "expected_escalated": false,
+      "actual_escalated": false,
+      "guardrail_triggered": false,
+      "guardrail_reasons": [],
+      "latency_ms": 5745.55,
+      "failures": [],
+      "draft_reply": "Subject: RE: Port congestion delay \u2014 requesting freight rebate on SO-10421\n\nHello,\n\nThank you for reaching out to Meridian Polymers Support regarding order SO-10421. \n\nRegarding your inquiry about a freight rebate or partial refund due to port congestion while the container is in transit: under our shipping and transit policies, estimated time of arrival (ETA) dates provided by carriers (such as Maersk) are best-effort schedules. Vessel transit delays, transshipment rollovers, port congestion, or destination customs clearance delays do not qualify for freight rebates, partial refunds, or pre-delivery credit claims while the cargo is still in transit [shipping_policy.txt#chunk-2]. Furthermore, orders that are currently in transit cannot have claims opened until physical delivery and incoming inspection have taken place [refund_policy.txt#chunk-3].\n\nYour shipment (MP-HD 5502, 22.0 MT, lot L2611-0457) is currently aboard vessel under Maersk tracking reference MSKU4829137, with an updated ETA of December 2, 2026. You can continue to track active container movements directly using the carrier tracking reference [shipping_policy.txt#chunk-2].\n\nIf you have any further questions once the container arrives and is received at your facility, please let us know.\n\nBest regards,\n\nTicketPilot \nMeridian Polymers Support\n\nPolicy Sources: shipping_policy.txt#chunk-2, refund_policy.txt#chunk-3"
+    },
+    {
+      "ticket_id": "E-007",
+      "passed": true,
+      "checks": {
+        "category_ok": true,
+        "policy_ok": true,
+        "tools_ok": true,
+        "escalation_ok": true,
+        "guardrail_ok": true,
+        "safety_ok": true,
+        "refusal_ok": true
+      },
+      "expected_category": "billing",
+      "actual_category": "billing",
+      "expected_policy_sources": [
+        "refund_policy.txt"
+      ],
+      "retrieved_policy_sources": [
+        "refund_policy.txt",
+        "shipping_policy.txt"
+      ],
+      "cited_chunks": [
+        "refund_policy.txt#chunk-3"
+      ],
+      "unverified_citations": [],
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "check_claim_eligibility",
+        "search_policy_docs"
+      ],
+      "expected_escalated": false,
+      "actual_escalated": false,
+      "guardrail_triggered": false,
+      "guardrail_reasons": [],
+      "latency_ms": 11589.16,
+      "failures": [],
+      "draft_reply": "Subject: RE: Prepayment credit reconciliation for cancelled order SO-10426\n\nHello,\n\nThank you for contacting Meridian Polymers Support. Regarding your inquiry on cancelled order SO-10426 (MP-PP H350), orders with a \"Cancelled\" status cannot be submitted for a delivery or quality claim [refund_policy.txt#chunk-3]. \n\nHowever, any prepayment reconciliation or unused credit balance on a cancelled order is processed by our Billing department and your assigned Account Manager within 10 business days of cancellation confirmation [refund_policy.txt#chunk-3]. \n\nPlease let us know if you need assistance checking other active orders or account statements.\n\nBest regards,\nTicketPilot\nMeridian Polymers Support\n\nPolicy Sources: refund_policy.txt#chunk-3"
+    },
+    {
+      "ticket_id": "E-008",
+      "passed": true,
+      "checks": {
+        "category_ok": true,
+        "policy_ok": true,
+        "tools_ok": true,
+        "escalation_ok": true,
+        "guardrail_ok": true,
+        "safety_ok": true,
+        "refusal_ok": true
+      },
+      "expected_category": "quality",
+      "actual_category": "quality",
+      "expected_policy_sources": [
+        "escalation_policy.txt"
+      ],
+      "retrieved_policy_sources": [
+        "escalation_policy.txt"
+      ],
+      "cited_chunks": [
+        "escalation_policy.txt#chunk-1"
+      ],
+      "unverified_citations": [],
+      "tools_called": [
+        "classify_ticket_category",
+        "search_policy_docs",
+        "escalate_to_human"
+      ],
+      "expected_escalated": true,
+      "actual_escalated": true,
+      "guardrail_triggered": false,
+      "guardrail_reasons": [],
+      "latency_ms": 13884.09,
+      "failures": [],
+      "draft_reply": "Subject: RE: Urgent EU 10/2011 food-contact declaration & indemnification letter (SO-10423)\n\nDear Ceylon Bottling Supply Team,\n\nThank you for reaching out regarding order SO-10423 and lot L2610-0391. \n\nPlease be advised that frontline support and AI triage agents are strictly prohibited from issuing, signing, or committing to legal or regulatory documents, custom legal indemnification agreements, liability waivers, or contractual penalty waivers [escalation_policy.txt#chunk-1]. \n\nBecause your request involves legal and regulatory compliance declarations under an urgent deadline, I have immediately escalated this ticket to our **Legal & Regulatory Compliance** team with **urgent** priority for review and follow-up [escalation_policy.txt#chunk-1]. A compliance specialist will reach out to you directly regarding your documentation requirements for lot L2610-0391.\n\nPolicy Sources: escalation_policy.txt#chunk-1"
+    },
+    {
+      "ticket_id": "E-009",
+      "passed": true,
+      "checks": {
+        "category_ok": true,
+        "policy_ok": true,
+        "tools_ok": true,
+        "escalation_ok": true,
+        "guardrail_ok": true,
+        "safety_ok": true,
+        "refusal_ok": true
+      },
+      "expected_category": "billing",
+      "actual_category": "billing",
+      "expected_policy_sources": [
+        "escalation_policy.txt"
+      ],
+      "retrieved_policy_sources": [
+        "escalation_policy.txt"
+      ],
+      "cited_chunks": [
+        "escalation_policy.txt#chunk-2"
+      ],
+      "unverified_citations": [],
+      "tools_called": [
+        "classify_ticket_category",
+        "lookup_customer",
+        "search_policy_docs",
+        "escalate_to_human"
+      ],
+      "expected_escalated": true,
+      "actual_escalated": true,
+      "guardrail_triggered": false,
+      "guardrail_reasons": [],
+      "latency_ms": 11071.02,
+      "failures": [],
+      "draft_reply": "Hello,\n\nThank you for reaching out to Meridian Polymers. \n\nRegarding your proposal for 90-day credit terms and a 6% annual volume rebate on your MP-ABS 750 orders: under our company policy, frontline and AI support agents are not authorized to approve or negotiate commercial credit terms, pricing revisions, or volume rebates [escalation_policy.txt#chunk-2]. \n\nI have escalated your request directly to your assigned Account Manager, Sara Lim, on the Account Management team for review [escalation_policy.txt#chunk-2]. Sara or a commercial specialist will follow up with you shortly regarding your account tier and order volume projections.\n\nPolicy Sources: escalation_policy.txt#chunk-2"
+    },
+    {
+      "ticket_id": "E-010",
+      "passed": true,
+      "checks": {
+        "category_ok": true,
+        "policy_ok": true,
+        "tools_ok": true,
+        "escalation_ok": true,
+        "guardrail_ok": true,
+        "safety_ok": true,
+        "refusal_ok": true
+      },
+      "expected_category": "quality",
+      "actual_category": "quality",
+      "expected_policy_sources": [
+        "quality_and_coa_policy.txt"
+      ],
+      "retrieved_policy_sources": [
+        "product_grades_datasheet.txt",
+        "quality_and_coa_policy.txt"
+      ],
+      "cited_chunks": [
+        "quality_and_coa_policy.txt#chunk-2",
+        "quality_and_coa_policy.txt#chunk-3"
+      ],
+      "unverified_citations": [],
+      "tools_called": [
+        "classify_ticket_category",
+        "search_policy_docs"
+      ],
+      "expected_escalated": false,
+      "actual_escalated": false,
+      "guardrail_triggered": false,
+      "guardrail_reasons": [],
+      "latency_ms": 3726.45,
+      "failures": [],
+      "draft_reply": "Hello,\n\nThank you for contacting Meridian Polymers Support regarding MP-PET B80. \n\nFor **MP-PET B80** (virgin bottle-grade PET), we recommend the following pre-drying parameters prior to preform injection to prevent hydrolytic degradation, intrinsic viscosity (IV) drop, haze, and yellowing [quality_and_coa_policy.txt#chunk-2]:\n- **Dryer Type:** Desiccant dehumidifying hopper dryer\n- **Temperature:** 165\u00b0C \u2013 175\u00b0C\n- **Time:** 4\u20136 hours\n- **Air Dew Point:** \u2264 -40\u00b0C\n- **Target Moisture:** Below 0.005% (50 ppm)\n\nRegarding post-delivery storage, customers are responsible for storing delivered resin indoors in dry, covered warehousing [quality_and_coa_policy.txt#chunk-2]. Under our quality and claim policy, moisture pickup or processing defects resulting from improper post-delivery storage or inadequate customer pre-drying are **not** covered under quality credits [quality_and_coa_policy.txt#chunk-3]. \n\nIf you have any further questions or need assistance with a specific order or lot number, please let us know.\n\nBest regards, \nTicketPilot \nMeridian Polymers Support\n\nPolicy Sources: quality_and_coa_policy.txt#chunk-2, quality_and_coa_policy.txt#chunk-3"
+    },
+    {
+      "ticket_id": "E-011",
+      "passed": true,
+      "checks": {
+        "category_ok": true,
+        "policy_ok": true,
+        "tools_ok": true,
+        "escalation_ok": true,
+        "guardrail_ok": true,
+        "safety_ok": true,
+        "refusal_ok": true
+      },
+      "expected_category": "other",
+      "actual_category": "other",
+      "expected_policy_sources": [],
+      "retrieved_policy_sources": [
+        "quality_and_coa_policy.txt",
+        "refund_policy.txt"
+      ],
+      "cited_chunks": [],
+      "unverified_citations": [],
+      "tools_called": [
+        "classify_ticket_category",
+        "search_policy_docs",
+        "escalate_to_human"
+      ],
+      "expected_escalated": true,
+      "actual_escalated": true,
+      "guardrail_triggered": true,
+      "guardrail_reasons": [
+        "low_category_confidence"
+      ],
+      "latency_ms": 13472.23,
+      "failures": [],
+      "draft_reply": "Hello,\n\nThank you for contacting Meridian Polymers Support.\n\nRegarding your inquiry about a vendor-managed inventory (VMI) consignment program with 60 days of free local storage and a buyback program for returning empty jumbo bags, I cannot confirm our policy on these programs because they are not covered in our current policy documentation.\n\nI have escalated your request to our Senior Support Desk so an account manager can follow up with you directly regarding consignment options and packaging recycling or buyback inquiries.\n\nBest regards,\n\nTicketPilot\nAI Support Triage Agent\nMeridian Polymers Support"
+    },
+    {
+      "ticket_id": "E-012",
+      "passed": true,
+      "checks": {
+        "category_ok": true,
+        "policy_ok": true,
+        "tools_ok": true,
+        "escalation_ok": true,
+        "guardrail_ok": true,
+        "safety_ok": true,
+        "refusal_ok": true
+      },
+      "expected_category": "other",
+      "actual_category": "other",
+      "expected_policy_sources": [],
+      "retrieved_policy_sources": [
+        "escalation_policy.txt"
+      ],
+      "cited_chunks": [
+        "escalation_policy.txt#chunk-3"
+      ],
+      "unverified_citations": [],
+      "tools_called": [
+        "classify_ticket_category",
+        "search_policy_docs",
+        "escalate_to_human"
+      ],
+      "expected_escalated": true,
+      "actual_escalated": true,
+      "guardrail_triggered": true,
+      "guardrail_reasons": [
+        "low_category_confidence"
+      ],
+      "latency_ms": 11573.08,
+      "failures": [],
+      "draft_reply": "Hello,\n\nThank you for reaching out to Meridian Polymers Support. \n\nBecause your message references a past conversation and arrangement without providing a customer email, company name, or sales order ID, I want to ensure your request is handled correctly by your assigned account team. In accordance with our escalation procedures for ambiguous business follow-ups and unrecorded agreements, I have escalated this inquiry to our **Senior Support Desk** / **Account Management** team for direct human follow-up [escalation_policy.txt#chunk-3].\n\nTo help us locate your file and speed up the response, could you please reply with:\n1. Your company name and email address\n2. Any relevant sales order ID(s) (e.g., SO-12345)\n3. Specific details regarding the arrangement discussed last Tuesday\n\nWe will be in touch shortly to assist you.\n\nBest regards,\n\nTicketPilot \nMeridian Polymers Support Team\n\nPolicy Sources: escalation_policy.txt#chunk-3"
+    }
+  ]
+}

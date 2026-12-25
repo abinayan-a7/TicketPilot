@@ -17,7 +17,11 @@ dist/
 .coverage
 
 # --- Runtime output ---
-traces/
+traces/*
+!traces/eval_v1.json
+!traces/eval_v2.json
+!traces/eval_v3.json
+!traces/triage_week3.json
 logs/
 .cache/
 

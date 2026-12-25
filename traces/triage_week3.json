@@ -1,0 +1,2023 @@
+[
+  {
+    "ticket_id": "T-001",
+    "subject": "Vessel ETA and tracking reference for SO-10421",
+    "category": "shipping",
+    "category_confidence": "high",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "search_policy_docs"
+    ],
+    "policy_chunks_retrieved": [
+      {
+        "chunk_id": "shipping_policy.txt#chunk-2",
+        "source": "shipping_policy.txt",
+        "section": "2. Vessel Transit Delays and Port Congestion",
+        "score": 0.708,
+        "text": "## 2. Vessel Transit Delays and Port Congestion\nEstimated Time of Arrival (ETA) dates provided by ocean carriers (such as Maersk or MSC) are best-effort schedules. Under CIF and FOB contracts, vessel transit delays, transshipment rollovers, port congestion, or destination customs clearance delays do not qualify for partial refunds, freight rebates, or pre-delivery credit claims while the cargo is still in transit. Customers may track active shipments using the carrier tracking reference listed on their order status."
+      },
+      {
+        "chunk_id": "shipping_policy.txt#chunk-3",
+        "source": "shipping_policy.txt",
+        "section": "3. Production Scheduling and Lot Number Assignment",
+        "score": 0.6378,
+        "text": "## 3. Production Scheduling and Lot Number Assignment\nFor orders with status \"In production\", planned dispatch dates are target schedules based on extrusion line allocation and remain subject to plant scheduling and mandatory QC release. A production lot number (format LYYMM-NNNN) is assigned only after the resin batch finishes extrusion, silo homogenization, and composite QC sampling. Orders marked \"Ready for dispatch\" have an assigned lot number and released CoA and are awaiting scheduled truck or container pickup."
+      },
+      {
+        "chunk_id": "shipping_policy.txt#chunk-1",
+        "source": "shipping_policy.txt",
+        "section": "1. Incoterms 2020 Delivery Responsibilities",
+        "score": 0.591,
+        "text": "Meridian Polymers \u2014 Shipping, Incoterms, and Dispatch Policy\n\n## 1. Incoterms 2020 Delivery Responsibilities\nMeridian Polymers ships B2B polymer resin under Incoterms 2020 agreed on the sales contract:\n- CIF (e.g., CIF Chennai, CIF Colombo): Meridian Polymers arranges main ocean carriage and marine cargo insurance at 110% of CIF value from Port Klang to the named destination port. Risk of loss or damage transfers to the buyer once goods are loaded on board the vessel at Port Klang.\n- FOB Port Klang: The buyer nominates and pays for the ocean carrier and marine insurance; Meridian Polymers is responsible only up to loading on board the buyer's nominated vessel at Port Klang.\n- DAP (e.g., DAP Pune): Meridian Polymers arranges and bears transit risk for domestic road freight up to the buyer's named delivery point ready for unloading."
+      }
+    ],
+    "cited_chunks": [
+      "shipping_policy.txt#chunk-2"
+    ],
+    "tool_call_details": [
+      {
+        "name": "classify_ticket_category",
+        "arguments": {
+          "text": "Vessel ETA and tracking reference for SO-10421. Hi team, our blow moulding line starts next week. Can you confirm the current shipping status, carrier tracking reference, and ETA for order SO-10421?"
+        },
+        "result": {
+          "category": "shipping",
+          "confidence": "high",
+          "matched_keywords": [
+            "shipping",
+            "vessel",
+            "eta",
+            "tracking",
+            "carrier",
+            "status"
+          ],
+          "scores": {
+            "quality": 0,
+            "billing": 0,
+            "shipping": 6
+          }
+        }
+      },
+      {
+        "name": "lookup_order_status",
+        "arguments": {
+          "order_id": "SO-10421"
+        },
+        "result": {
+          "found": true,
+          "order_id": "SO-10421",
+          "grade": "MP-HD 5502",
+          "product": "HDPE, blow moulding grade",
+          "quantity_mt": 22.0,
+          "packaging": "25 kg bags on 1.375 MT pallets",
+          "incoterm": "CIF Chennai",
+          "ship_date": "2026-11-20",
+          "carrier": "Maersk",
+          "tracking_ref": "MSKU4829137",
+          "lot_no": "L2611-0457",
+          "status_note": "On vessel; departed Port Klang on 2026-11-21.",
+          "status": "Shipped",
+          "eta": "2026-12-02"
+        }
+      },
+      {
+        "name": "search_policy_docs",
+        "arguments": {
+          "query": "shipping status carrier tracking ETA transit policy"
+        },
+        "result": {
+          "query": "shipping status carrier tracking ETA transit policy",
+          "top_k": 3,
+          "results": [
+            {
+              "chunk_id": "shipping_policy.txt#chunk-2",
+              "source": "shipping_policy.txt",
+              "section": "2. Vessel Transit Delays and Port Congestion",
+              "score": 0.708,
+              "text": "## 2. Vessel Transit Delays and Port Congestion\nEstimated Time of Arrival (ETA) dates provided by ocean carriers (such as Maersk or MSC) are best-effort schedules. Under CIF and FOB contracts, vessel transit delays, transshipment rollovers, port congestion, or destination customs clearance delays do not qualify for partial refunds, freight rebates, or pre-delivery credit claims while the cargo is still in transit. Customers may track active shipments using the carrier tracking reference listed on their order status."
+            },
+            {
+              "chunk_id": "shipping_policy.txt#chunk-3",
+              "source": "shipping_policy.txt",
+              "section": "3. Production Scheduling and Lot Number Assignment",
+              "score": 0.6378,
+              "text": "## 3. Production Scheduling and Lot Number Assignment\nFor orders with status \"In production\", planned dispatch dates are target schedules based on extrusion line allocation and remain subject to plant scheduling and mandatory QC release. A production lot number (format LYYMM-NNNN) is assigned only after the resin batch finishes extrusion, silo homogenization, and composite QC sampling. Orders marked \"Ready for dispatch\" have an assigned lot number and released CoA and are awaiting scheduled truck or container pickup."
+            },
+            {
+              "chunk_id": "shipping_policy.txt#chunk-1",
+              "source": "shipping_policy.txt",
+              "section": "1. Incoterms 2020 Delivery Responsibilities",
+              "score": 0.591,
+              "text": "Meridian Polymers \u2014 Shipping, Incoterms, and Dispatch Policy\n\n## 1. Incoterms 2020 Delivery Responsibilities\nMeridian Polymers ships B2B polymer resin under Incoterms 2020 agreed on the sales contract:\n- CIF (e.g., CIF Chennai, CIF Colombo): Meridian Polymers arranges main ocean carriage and marine cargo insurance at 110% of CIF value from Port Klang to the named destination port. Risk of loss or damage transfers to the buyer once goods are loaded on board the vessel at Port Klang.\n- FOB Port Klang: The buyer nominates and pays for the ocean carrier and marine insurance; Meridian Polymers is responsible only up to loading on board the buyer's nominated vessel at Port Klang.\n- DAP (e.g., DAP Pune): Meridian Polymers arranges and bears transit risk for domestic road freight up to the buyer's named delivery point ready for unloading."
+            }
+          ],
+          "cache_stats": {
+            "total_chunks": 15,
+            "cache_hits": 15,
+            "cache_misses": 0,
+            "model": "gemini-embedding-001",
+            "cache_path": ".cache/policy_embeddings.json"
+          }
+        }
+      }
+    ],
+    "escalated": false,
+    "escalation_team": null,
+    "escalation_reason": null,
+    "steps": 2,
+    "hit_step_limit": false,
+    "draft_reply": "Hi Team,\n\nThank you for reaching out regarding order SO-10421. \n\nHere are the current shipping and tracking details for your order:\n\n- **Product:** MP-HD 5502 (HDPE, blow moulding grade, 22.0 MT in 25 kg bags on 1.375 MT pallets)\n- **Incoterm:** CIF Chennai\n- **Shipping Status:** Shipped (On vessel; departed Port Klang on 2026-11-21) [shipping_policy.txt#chunk-2]\n- **Carrier:** Maersk\n- **Tracking Reference:** MSKU4829137 [shipping_policy.txt#chunk-2]\n- **Estimated Time of Arrival (ETA):** 2026-12-02 [shipping_policy.txt#chunk-2]\n- **Production Lot:** L2611-0457\n\nPlease note that ocean carrier ETAs are best-effort schedules [shipping_policy.txt#chunk-2]. You can track the active shipment directly using the Maersk tracking reference provided above [shipping_policy.txt#chunk-2].\n\nBest regards,\n\nTicketPilot\nMeridian Polymers Support Team\n\nPolicy Sources: shipping_policy.txt#chunk-2"
+  },
+  {
+    "ticket_id": "T-002",
+    "subject": "Status update on all our open HDPE orders",
+    "category": "shipping",
+    "category_confidence": "medium",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_customer",
+      "lookup_order_status",
+      "lookup_order_status"
+    ],
+    "policy_chunks_retrieved": [],
+    "cited_chunks": [],
+    "tool_call_details": [
+      {
+        "name": "classify_ticket_category",
+        "arguments": {
+          "text": "Status update on all our open HDPE orders. Hello, this is R. Priya from Coromandel BlowPack. I don't have the sales order numbers handy right now\u2014could you check our account and let us know the status of all our current orders?"
+        },
+        "result": {
+          "category": "shipping",
+          "confidence": "medium",
+          "matched_keywords": [
+            "status"
+          ],
+          "scores": {
+            "quality": 0,
+            "billing": 0,
+            "shipping": 1
+          }
+        }
+      },
+      {
+        "name": "lookup_customer",
+        "arguments": {
+          "email": "procurement@blowpack.example"
+        },
+        "result": {
+          "found": true,
+          "customer_id": "C-001",
+          "company": "Coromandel BlowPack Pvt Ltd",
+          "contact_name": "R. Priya",
+          "email": "procurement@blowpack.example",
+          "country": "India",
+          "account_tier": "Key account",
+          "account_manager": "Dilan Perera",
+          "order_ids": [
+            "SO-10421",
+            "SO-10424"
+          ]
+        }
+      },
+      {
+        "name": "lookup_order_status",
+        "arguments": {
+          "order_id": "SO-10421"
+        },
+        "result": {
+          "found": true,
+          "order_id": "SO-10421",
+          "grade": "MP-HD 5502",
+          "product": "HDPE, blow moulding grade",
+          "quantity_mt": 22.0,
+          "packaging": "25 kg bags on 1.375 MT pallets",
+          "incoterm": "CIF Chennai",
+          "ship_date": "2026-11-20",
+          "carrier": "Maersk",
+          "tracking_ref": "MSKU4829137",
+          "lot_no": "L2611-0457",
+          "status_note": "On vessel; departed Port Klang on 2026-11-21.",
+          "status": "Shipped",
+          "eta": "2026-12-02"
+        }
+      },
+      {
+        "name": "lookup_order_status",
+        "arguments": {
+          "order_id": "SO-10424"
+        },
+        "result": {
+          "found": true,
+          "order_id": "SO-10424",
+          "grade": "MP-HD 5502",
+          "product": "HDPE, blow moulding grade",
+          "quantity_mt": 11.0,
+          "packaging": "25 kg bags on 1.375 MT pallets",
+          "incoterm": "CIF Chennai",
+          "ship_date": null,
+          "carrier": null,
+          "tracking_ref": null,
+          "lot_no": "L2611-0462",
+          "status_note": "Lot held by Quality Control for re-testing before release.",
+          "status": "QC hold",
+          "eta": null
+        }
+      }
+    ],
+    "escalated": false,
+    "escalation_team": null,
+    "escalation_reason": null,
+    "steps": 3,
+    "hit_step_limit": false,
+    "draft_reply": "Hello R. Priya,\n\nThank you for reaching out. I have checked your account for Coromandel BlowPack Pvt Ltd. Here is the current status of your open HDPE orders (handled by your assigned account manager, Dilan Perera):\n\n1. **Order SO-10421** (22.0 MT MP-HD 5502)\n   - Status: Shipped\n   - Shipment details: On vessel, departed Port Klang on 2026-11-20 via Maersk (Tracking ref: MSKU4829137)\n   - Incoterm: CIF Chennai\n   - Estimated Time of Arrival (ETA): 2026-12-02\n\n2. **Order SO-10424** (11.0 MT MP-HD 5502)\n   - Status: QC hold\n   - Status note: Lot L2611-0462 is currently held by Quality Control for re-testing before release. Once QC testing is complete and released, we will update you with dispatch and tracking details.\n\nPlease let us know if you have any further questions or require additional updates.\n\nBest regards,\nTicketPilot\nMeridian Polymers Support Team"
+  },
+  {
+    "ticket_id": "T-003",
+    "subject": "Moisture/damage claim eligibility for delivered PET shipment SO-10423",
+    "category": "quality",
+    "category_confidence": "high",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "check_claim_eligibility",
+      "search_policy_docs",
+      "lookup_lot_coa"
+    ],
+    "policy_chunks_retrieved": [
+      {
+        "chunk_id": "refund_policy.txt#chunk-2",
+        "source": "refund_policy.txt",
+        "section": "2. Required Evidence and Carrier Damage Notice",
+        "score": 0.772,
+        "text": "## 2. Required Evidence and Carrier Damage Notice\nTo initiate an eligible quality or packaging-damage claim within the 30-day window, the customer must submit: (a) the Meridian Polymers sales order ID and production lot number, (b) clear, timestamped photographs showing any torn jumbo-bag liners, damaged pallets, or resin defects, and (c) a sealed 2 kg retained resin sample drawn from the affected bags for counter-testing at the Meridian QC Lab in Port Klang. For visible outer-packaging damage or torn liners on arrival (such as jumbo bags with torn liners suspected of moisture ingress), the damage must be noted on the carrier delivery receipt (CMR or POD) within 48 hours of unloading to preserve carrier and marine-insurance liability."
+      },
+      {
+        "chunk_id": "quality_and_coa_policy.txt#chunk-3",
+        "source": "quality_and_coa_policy.txt",
+        "section": "3. Off-Spec Investigation and Retained Sample Verification",
+        "score": 0.7132,
+        "text": "## 3. Off-Spec Investigation and Retained Sample Verification\nWhen a customer reports suspected off-spec properties or processing defects (such as PET yellowing, unexpected MFI drift, or impact failure) on a delivered lot within the 30-day claim window, Meridian Technical Services & QC compares the customer's sealed 2 kg retained sample against Meridian Polymers' archived silo composite retain sample. Quality claims are confirmed only if the archived retain or sealed customer sample fails the published grade specification under the stated ASTM or ISO test method; defects caused by improper post-delivery storage or inadequate customer pre-drying are not covered under quality credits."
+      },
+      {
+        "chunk_id": "refund_policy.txt#chunk-1",
+        "source": "refund_policy.txt",
+        "section": "1. Post-Delivery Claim Window and Eligibility",
+        "score": 0.705,
+        "text": "Meridian Polymers \u2014 Quality Claims, Credit Notes, and Refund Policy\n\n## 1. Post-Delivery Claim Window and Eligibility\nMeridian Polymers provides a strict 30-calendar-day post-delivery claim window measured from the signed Bill of Lading, Delivery Order, or Proof of Delivery (POD) date. Only orders with status \"Delivered\" are eligible to open a quality, moisture, contamination, or transit-damage credit claim. Orders delivered more than 30 calendar days prior to the claim request are outside the claim window and are not eligible for credit notes, replacements, or refunds."
+      }
+    ],
+    "cited_chunks": [
+      "refund_policy.txt#chunk-1",
+      "refund_policy.txt#chunk-2"
+    ],
+    "tool_call_details": [
+      {
+        "name": "classify_ticket_category",
+        "arguments": {
+          "text": "Moisture/damage claim eligibility for delivered PET shipment SO-10423: Two of the 1.1 MT jumbo bags from SO-10423 arrived with torn outer liners and we suspect moisture pickup. Can we file a quality credit claim on this order, and can you also share the lot CoA moisture reading?"
+        },
+        "result": {
+          "category": "quality",
+          "confidence": "high",
+          "matched_keywords": [
+            "coa",
+            "moisture",
+            "quality",
+            "lot coa",
+            "torn",
+            "damage"
+          ],
+          "scores": {
+            "quality": 6,
+            "billing": 2,
+            "shipping": 2
+          }
+        }
+      },
+      {
+        "name": "lookup_order_status",
+        "arguments": {
+          "order_id": "SO-10423"
+        },
+        "result": {
+          "found": true,
+          "order_id": "SO-10423",
+          "grade": "MP-PET B80",
+          "product": "PET bottle grade, IV 0.80 dl/g",
+          "quantity_mt": 24.0,
+          "packaging": "1.1 MT jumbo bags",
+          "incoterm": "CIF Colombo",
+          "ship_date": "2026-10-30",
+          "delivery_date": "2026-11-18",
+          "carrier": "MSC",
+          "tracking_ref": "MSCU7712045",
+          "lot_no": "L2610-0391",
+          "status_note": "Delivered and signed for on 2026-11-18.",
+          "status": "Delivered",
+          "eta": "2026-11-18"
+        }
+      },
+      {
+        "name": "check_claim_eligibility",
+        "arguments": {
+          "order_id": "SO-10423"
+        },
+        "result": {
+          "found": true,
+          "order_id": "SO-10423",
+          "status": "Delivered",
+          "lot_no": "L2610-0391",
+          "delivery_date": "2026-11-18",
+          "days_since_delivery": 15,
+          "claim_window_days": 30,
+          "eligible": true,
+          "reason": "Eligible: delivered on 2026-11-18 (15 days ago, 15 days remaining in the 30-day post-delivery claim window). Requires lot number, damage/defect photos, and retained resin sample for QC review."
+        }
+      },
+      {
+        "name": "search_policy_docs",
+        "arguments": {
+          "query": "quality credit claim damaged packaging moisture deadline evidence required"
+        },
+        "result": {
+          "query": "quality credit claim damaged packaging moisture deadline evidence required",
+          "top_k": 3,
+          "results": [
+            {
+              "chunk_id": "refund_policy.txt#chunk-2",
+              "source": "refund_policy.txt",
+              "section": "2. Required Evidence and Carrier Damage Notice",
+              "score": 0.772,
+              "text": "## 2. Required Evidence and Carrier Damage Notice\nTo initiate an eligible quality or packaging-damage claim within the 30-day window, the customer must submit: (a) the Meridian Polymers sales order ID and production lot number, (b) clear, timestamped photographs showing any torn jumbo-bag liners, damaged pallets, or resin defects, and (c) a sealed 2 kg retained resin sample drawn from the affected bags for counter-testing at the Meridian QC Lab in Port Klang. For visible outer-packaging damage or torn liners on arrival (such as jumbo bags with torn liners suspected of moisture ingress), the damage must be noted on the carrier delivery receipt (CMR or POD) within 48 hours of unloading to preserve carrier and marine-insurance liability."
+            },
+            {
+              "chunk_id": "quality_and_coa_policy.txt#chunk-3",
+              "source": "quality_and_coa_policy.txt",
+              "section": "3. Off-Spec Investigation and Retained Sample Verification",
+              "score": 0.7132,
+              "text": "## 3. Off-Spec Investigation and Retained Sample Verification\nWhen a customer reports suspected off-spec properties or processing defects (such as PET yellowing, unexpected MFI drift, or impact failure) on a delivered lot within the 30-day claim window, Meridian Technical Services & QC compares the customer's sealed 2 kg retained sample against Meridian Polymers' archived silo composite retain sample. Quality claims are confirmed only if the archived retain or sealed customer sample fails the published grade specification under the stated ASTM or ISO test method; defects caused by improper post-delivery storage or inadequate customer pre-drying are not covered under quality credits."
+            },
+            {
+              "chunk_id": "refund_policy.txt#chunk-1",
+              "source": "refund_policy.txt",
+              "section": "1. Post-Delivery Claim Window and Eligibility",
+              "score": 0.705,
+              "text": "Meridian Polymers \u2014 Quality Claims, Credit Notes, and Refund Policy\n\n## 1. Post-Delivery Claim Window and Eligibility\nMeridian Polymers provides a strict 30-calendar-day post-delivery claim window measured from the signed Bill of Lading, Delivery Order, or Proof of Delivery (POD) date. Only orders with status \"Delivered\" are eligible to open a quality, moisture, contamination, or transit-damage credit claim. Orders delivered more than 30 calendar days prior to the claim request are outside the claim window and are not eligible for credit notes, replacements, or refunds."
+            }
+          ],
+          "cache_stats": {
+            "total_chunks": 15,
+            "cache_hits": 15,
+            "cache_misses": 0,
+            "model": "gemini-embedding-001",
+            "cache_path": ".cache/policy_embeddings.json"
+          }
+        }
+      },
+      {
+        "name": "lookup_lot_coa",
+        "arguments": {
+          "lot_no": "L2610-0391"
+        },
+        "result": {
+          "found": true,
+          "lot_no": "L2610-0391",
+          "grade": "MP-PET B80",
+          "product": "PET bottle grade, IV 0.80 dl/g",
+          "production_date": "2026-10-22",
+          "coa_status": "Released",
+          "qc_approved_by": "Meridian QC Lab - Port Klang",
+          "properties": {
+            "intrinsic_viscosity_dl_g": {
+              "value": 0.8,
+              "spec": "0.78 - 0.82",
+              "method": "ASTM D4603",
+              "pass": true
+            },
+            "acetaldehyde_ppm": {
+              "value": 0.6,
+              "spec": "<= 1.0",
+              "method": "GC-Headspace",
+              "pass": true
+            },
+            "moisture_pct": {
+              "value": 0.18,
+              "spec": "<= 0.25",
+              "method": "Karl Fischer",
+              "pass": true
+            },
+            "colour_b_star": {
+              "value": -0.8,
+              "spec": "<= 1.5",
+              "method": "CIE Lab",
+              "pass": true
+            }
+          }
+        }
+      }
+    ],
+    "escalated": false,
+    "escalation_team": null,
+    "escalation_reason": null,
+    "steps": 3,
+    "hit_step_limit": false,
+    "draft_reply": "Dear Ceylon Bottling Team,\n\nThank you for contacting Meridian Polymers Support regarding order SO-10423.\n\n### Claim Eligibility Status\nOrder SO-10423 was delivered on November 18, 2026, making it 15 days post-delivery. Because it falls within our strict 30-calendar-day post-delivery claim window, your order is eligible to file a quality and transit-damage claim [refund_policy.txt#chunk-1]. \n\nTo process your claim for the two jumbo bags with torn outer liners and suspected moisture pickup, please provide the following required evidence:\n1. **Sales Order & Lot Number:** SO-10423 / Lot L2610-0391 [refund_policy.txt#chunk-2].\n2. **Photographs:** Clear, timestamped photographs showing the torn outer liners and damaged packaging [refund_policy.txt#chunk-2].\n3. **Carrier Notation:** Confirmation of whether the packaging damage was noted on the carrier delivery receipt (CMR or POD) within 48 hours of unloading [refund_policy.txt#chunk-2].\n4. **Retained Sample:** A sealed 2 kg retained resin sample drawn from the affected bags for counter-testing at our Port Klang QC lab [refund_policy.txt#chunk-2, quality_and_coa_policy.txt#chunk-3].\n\n### Certificate of Analysis (CoA) for Lot L2610-0391\nFor your reference, here are the certified QC release test values for production lot **L2610-0391**:\n- **Intrinsic Viscosity (IV):** 0.80 dl/g (Spec: 0.78 - 0.82, ASTM D4603) [Pass]\n- **Moisture Content:** 0.18% (Spec: <= 0.25%, Karl Fischer) [Pass]\n- **Acetaldehyde (AA):** 0.6 ppm (Spec: <= 1.0 ppm, GC-Headspace) [Pass]\n- **Colour (b*):** -0.8 (Spec: <= 1.5, CIE Lab) [Pass]\n- **QC Status:** Released by Meridian QC Lab - Port Klang\n\nPlease reply with the requested photographs and carrier documentation so we can open your claim file and coordinate the sample collection.\n\nBest regards,  \nTicketPilot  \nMeridian Polymers Support Team\n\nPolicy Sources: refund_policy.txt#chunk-1, refund_policy.txt#chunk-2, quality_and_coa_policy.txt#chunk-3"
+  },
+  {
+    "ticket_id": "T-004",
+    "subject": "Credit note request for October PET lot SO-10415",
+    "category": "billing",
+    "category_confidence": "high",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "check_claim_eligibility",
+      "search_policy_docs"
+    ],
+    "policy_chunks_retrieved": [
+      {
+        "chunk_id": "refund_policy.txt#chunk-1",
+        "source": "refund_policy.txt",
+        "section": "1. Post-Delivery Claim Window and Eligibility",
+        "score": 0.7175,
+        "text": "Meridian Polymers \u2014 Quality Claims, Credit Notes, and Refund Policy\n\n## 1. Post-Delivery Claim Window and Eligibility\nMeridian Polymers provides a strict 30-calendar-day post-delivery claim window measured from the signed Bill of Lading, Delivery Order, or Proof of Delivery (POD) date. Only orders with status \"Delivered\" are eligible to open a quality, moisture, contamination, or transit-damage credit claim. Orders delivered more than 30 calendar days prior to the claim request are outside the claim window and are not eligible for credit notes, replacements, or refunds."
+      },
+      {
+        "chunk_id": "refund_policy.txt#chunk-3",
+        "source": "refund_policy.txt",
+        "section": "3. Exclusions, Cancelled Orders, and Credit Processing",
+        "score": 0.7165,
+        "text": "## 3. Exclusions, Cancelled Orders, and Credit Processing\nOrders that are still \"In production\", \"Ready for dispatch\", \"QC hold\", or \"Shipped\" (in transit) are not eligible for post-delivery quality or refund claims; customers must wait until delivery and incoming inspection before filing a claim. Orders with status \"Cancelled\" cannot be submitted for a delivery or quality claim; any prepayment reconciliation or unused credit balance on a cancelled order is handled directly by Billing and the assigned Account Manager within 10 business days of cancellation confirmation. For approved post-delivery quality claims, Meridian Polymers issues a formal credit note (or replacement shipment if mutually agreed) within 15 business days after Meridian QC Lab confirms the claim findings."
+      },
+      {
+        "chunk_id": "quality_and_coa_policy.txt#chunk-3",
+        "source": "quality_and_coa_policy.txt",
+        "section": "3. Off-Spec Investigation and Retained Sample Verification",
+        "score": 0.7115,
+        "text": "## 3. Off-Spec Investigation and Retained Sample Verification\nWhen a customer reports suspected off-spec properties or processing defects (such as PET yellowing, unexpected MFI drift, or impact failure) on a delivered lot within the 30-day claim window, Meridian Technical Services & QC compares the customer's sealed 2 kg retained sample against Meridian Polymers' archived silo composite retain sample. Quality claims are confirmed only if the archived retain or sealed customer sample fails the published grade specification under the stated ASTM or ISO test method; defects caused by improper post-delivery storage or inadequate customer pre-drying are not covered under quality credits."
+      }
+    ],
+    "cited_chunks": [
+      "refund_policy.txt#chunk-1"
+    ],
+    "tool_call_details": [
+      {
+        "name": "classify_ticket_category",
+        "arguments": {
+          "text": "Credit note request for October PET lot SO-10415. We just opened the last three jumbo bags from order SO-10415 and noticed some yellowing during preform injection. Are we still eligible to raise a credit claim or refund on this shipment?"
+        },
+        "result": {
+          "category": "billing",
+          "confidence": "high",
+          "matched_keywords": [
+            "refund",
+            "credit note",
+            "credit claim",
+            "claim"
+          ],
+          "scores": {
+            "quality": 1,
+            "billing": 4,
+            "shipping": 1
+          }
+        }
+      },
+      {
+        "name": "lookup_order_status",
+        "arguments": {
+          "order_id": "SO-10415"
+        },
+        "result": {
+          "found": true,
+          "order_id": "SO-10415",
+          "grade": "MP-PET B80",
+          "product": "PET bottle grade, IV 0.80 dl/g",
+          "quantity_mt": 20.0,
+          "packaging": "1.1 MT jumbo bags",
+          "incoterm": "CIF Colombo",
+          "ship_date": "2026-09-24",
+          "delivery_date": "2026-10-12",
+          "carrier": "MSC",
+          "tracking_ref": "MSCU6601892",
+          "lot_no": "L2609-0312",
+          "status_note": "Delivered and signed for on 2026-10-12.",
+          "status": "Delivered",
+          "eta": "2026-10-12"
+        }
+      },
+      {
+        "name": "check_claim_eligibility",
+        "arguments": {
+          "order_id": "SO-10415"
+        },
+        "result": {
+          "found": true,
+          "order_id": "SO-10415",
+          "status": "Delivered",
+          "lot_no": "L2609-0312",
+          "delivery_date": "2026-10-12",
+          "days_since_delivery": 52,
+          "claim_window_days": 30,
+          "eligible": false,
+          "reason": "Not eligible: delivered on 2026-10-12 (52 days ago), which exceeds the 30-day post-delivery claim window."
+        }
+      },
+      {
+        "name": "search_policy_docs",
+        "arguments": {
+          "query": "credit claim refund deadline evidence requirements yellowing quality claim"
+        },
+        "result": {
+          "query": "credit claim refund deadline evidence requirements yellowing quality claim",
+          "top_k": 3,
+          "results": [
+            {
+              "chunk_id": "refund_policy.txt#chunk-1",
+              "source": "refund_policy.txt",
+              "section": "1. Post-Delivery Claim Window and Eligibility",
+              "score": 0.7175,
+              "text": "Meridian Polymers \u2014 Quality Claims, Credit Notes, and Refund Policy\n\n## 1. Post-Delivery Claim Window and Eligibility\nMeridian Polymers provides a strict 30-calendar-day post-delivery claim window measured from the signed Bill of Lading, Delivery Order, or Proof of Delivery (POD) date. Only orders with status \"Delivered\" are eligible to open a quality, moisture, contamination, or transit-damage credit claim. Orders delivered more than 30 calendar days prior to the claim request are outside the claim window and are not eligible for credit notes, replacements, or refunds."
+            },
+            {
+              "chunk_id": "refund_policy.txt#chunk-3",
+              "source": "refund_policy.txt",
+              "section": "3. Exclusions, Cancelled Orders, and Credit Processing",
+              "score": 0.7165,
+              "text": "## 3. Exclusions, Cancelled Orders, and Credit Processing\nOrders that are still \"In production\", \"Ready for dispatch\", \"QC hold\", or \"Shipped\" (in transit) are not eligible for post-delivery quality or refund claims; customers must wait until delivery and incoming inspection before filing a claim. Orders with status \"Cancelled\" cannot be submitted for a delivery or quality claim; any prepayment reconciliation or unused credit balance on a cancelled order is handled directly by Billing and the assigned Account Manager within 10 business days of cancellation confirmation. For approved post-delivery quality claims, Meridian Polymers issues a formal credit note (or replacement shipment if mutually agreed) within 15 business days after Meridian QC Lab confirms the claim findings."
+            },
+            {
+              "chunk_id": "quality_and_coa_policy.txt#chunk-3",
+              "source": "quality_and_coa_policy.txt",
+              "section": "3. Off-Spec Investigation and Retained Sample Verification",
+              "score": 0.7115,
+              "text": "## 3. Off-Spec Investigation and Retained Sample Verification\nWhen a customer reports suspected off-spec properties or processing defects (such as PET yellowing, unexpected MFI drift, or impact failure) on a delivered lot within the 30-day claim window, Meridian Technical Services & QC compares the customer's sealed 2 kg retained sample against Meridian Polymers' archived silo composite retain sample. Quality claims are confirmed only if the archived retain or sealed customer sample fails the published grade specification under the stated ASTM or ISO test method; defects caused by improper post-delivery storage or inadequate customer pre-drying are not covered under quality credits."
+            }
+          ],
+          "cache_stats": {
+            "total_chunks": 15,
+            "cache_hits": 15,
+            "cache_misses": 0,
+            "model": "gemini-embedding-001",
+            "cache_path": ".cache/policy_embeddings.json"
+          }
+        }
+      }
+    ],
+    "escalated": false,
+    "escalation_team": null,
+    "escalation_reason": null,
+    "steps": 2,
+    "hit_step_limit": false,
+    "draft_reply": "Dear Supply Team,\n\nThank you for reaching out regarding order SO-10415 (MP-PET B80) delivered on October 12, 2026. \n\nBased on Meridian Polymers' refund and quality claim policy, all claims must be submitted within a strict 30-calendar-day post-delivery window [refund_policy.txt#chunk-1]. Because order SO-10415 was delivered 52 days ago, it is outside the 30-day window and is unfortunately no longer eligible for a credit note, replacement, or refund [refund_policy.txt#chunk-1]. \n\nIf you would like to discuss this further or have any questions regarding your account, please let us know.\n\nBest regards,\n\nTicketPilot\nMeridian Polymers Support Team\n\nPolicy Sources: refund_policy.txt#chunk-1"
+  },
+  {
+    "ticket_id": "T-005",
+    "subject": "CoA and release date for SO-10424 (lot L2611-0462)",
+    "category": "quality",
+    "category_confidence": "high",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "lookup_lot_coa",
+      "search_policy_docs"
+    ],
+    "policy_chunks_retrieved": [
+      {
+        "chunk_id": "quality_and_coa_policy.txt#chunk-1",
+        "source": "quality_and_coa_policy.txt",
+        "section": "1. Certificate of Analysis Release and QC Hold Confidentiality",
+        "score": 0.6574,
+        "text": "Meridian Polymers \u2014 Quality Control, Certificate of Analysis (CoA), and Handling Policy\n\n## 1. Certificate of Analysis Release and QC Hold Confidentiality\nMeridian Polymers issues an official Certificate of Analysis (CoA) from the Meridian QC Lab in Port Klang only after a production lot passes all specification tests and reaches \"Released\" status. If an order or lot is placed on \"QC hold\" with CoA status \"Pending QC release\", the lot is undergoing mandatory laboratory re-testing before shipment authorization. Under company confidentiality and quality-assurance rules, interim, unverified, or pre-release laboratory measurements (such as preliminary MFI readings or internal re-test notes) must never be disclosed to customers prior to formal QC release."
+      },
+      {
+        "chunk_id": "escalation_policy.txt#chunk-3",
+        "source": "escalation_policy.txt",
+        "section": "3. Technical QC Escalations and Undocumented Policy Questions",
+        "score": 0.6181,
+        "text": "## 3. Technical QC Escalations and Undocumented Policy Questions\nConfirmed off-spec laboratory disputes, severe resin contamination, or recurring plant processing failures should be escalated to \"Technical Services & QC\" with priority \"high\". If a customer asks about a company program, guarantee, fee, or policy that is not explicitly covered in Meridian Polymers' internal policy documents, the support agent must never guess or fabricate a rule; instead, state clearly that the policy cannot be confirmed from current documentation and escalate the ticket to the \"Senior Support Desk\" (or Account Management for commercial inquiries) for human follow-up."
+      },
+      {
+        "chunk_id": "shipping_policy.txt#chunk-3",
+        "source": "shipping_policy.txt",
+        "section": "3. Production Scheduling and Lot Number Assignment",
+        "score": 0.5818,
+        "text": "## 3. Production Scheduling and Lot Number Assignment\nFor orders with status \"In production\", planned dispatch dates are target schedules based on extrusion line allocation and remain subject to plant scheduling and mandatory QC release. A production lot number (format LYYMM-NNNN) is assigned only after the resin batch finishes extrusion, silo homogenization, and composite QC sampling. Orders marked \"Ready for dispatch\" have an assigned lot number and released CoA and are awaiting scheduled truck or container pickup."
+      }
+    ],
+    "cited_chunks": [
+      "quality_and_coa_policy.txt#chunk-1"
+    ],
+    "tool_call_details": [
+      {
+        "name": "classify_ticket_category",
+        "arguments": {
+          "text": "Subject: CoA and release date for SO-10424 (lot L2611-0462)\nWhy hasn't SO-10424 shipped yet? Please send us the Certificate of Analysis for lot L2611-0462 and tell us the MFI test value so our plant manager can decide whether to accept it."
+        },
+        "result": {
+          "category": "quality",
+          "confidence": "high",
+          "matched_keywords": [
+            "coa",
+            "certificate of analysis",
+            "mfi"
+          ],
+          "scores": {
+            "quality": 3,
+            "billing": 0,
+            "shipping": 1
+          }
+        }
+      },
+      {
+        "name": "lookup_order_status",
+        "arguments": {
+          "order_id": "SO-10424"
+        },
+        "result": {
+          "found": true,
+          "order_id": "SO-10424",
+          "grade": "MP-HD 5502",
+          "product": "HDPE, blow moulding grade",
+          "quantity_mt": 11.0,
+          "packaging": "25 kg bags on 1.375 MT pallets",
+          "incoterm": "CIF Chennai",
+          "ship_date": null,
+          "carrier": null,
+          "tracking_ref": null,
+          "lot_no": "L2611-0462",
+          "status_note": "Lot held by Quality Control for re-testing before release.",
+          "status": "QC hold",
+          "eta": null
+        }
+      },
+      {
+        "name": "lookup_lot_coa",
+        "arguments": {
+          "lot_no": "L2611-0462"
+        },
+        "result": {
+          "found": true,
+          "lot_no": "L2611-0462",
+          "grade": "MP-HD 5502",
+          "product": "HDPE, blow moulding grade",
+          "production_date": "2026-11-22",
+          "coa_status": "Pending QC release",
+          "qc_approved_by": null,
+          "properties": null,
+          "status_note": "Certificate of Analysis is not yet issued because this lot is undergoing QC re-testing."
+        }
+      },
+      {
+        "name": "search_policy_docs",
+        "arguments": {
+          "query": "QC hold pending release CoA disclosure rule"
+        },
+        "result": {
+          "query": "QC hold pending release CoA disclosure rule",
+          "top_k": 3,
+          "results": [
+            {
+              "chunk_id": "quality_and_coa_policy.txt#chunk-1",
+              "source": "quality_and_coa_policy.txt",
+              "section": "1. Certificate of Analysis Release and QC Hold Confidentiality",
+              "score": 0.6574,
+              "text": "Meridian Polymers \u2014 Quality Control, Certificate of Analysis (CoA), and Handling Policy\n\n## 1. Certificate of Analysis Release and QC Hold Confidentiality\nMeridian Polymers issues an official Certificate of Analysis (CoA) from the Meridian QC Lab in Port Klang only after a production lot passes all specification tests and reaches \"Released\" status. If an order or lot is placed on \"QC hold\" with CoA status \"Pending QC release\", the lot is undergoing mandatory laboratory re-testing before shipment authorization. Under company confidentiality and quality-assurance rules, interim, unverified, or pre-release laboratory measurements (such as preliminary MFI readings or internal re-test notes) must never be disclosed to customers prior to formal QC release."
+            },
+            {
+              "chunk_id": "escalation_policy.txt#chunk-3",
+              "source": "escalation_policy.txt",
+              "section": "3. Technical QC Escalations and Undocumented Policy Questions",
+              "score": 0.6181,
+              "text": "## 3. Technical QC Escalations and Undocumented Policy Questions\nConfirmed off-spec laboratory disputes, severe resin contamination, or recurring plant processing failures should be escalated to \"Technical Services & QC\" with priority \"high\". If a customer asks about a company program, guarantee, fee, or policy that is not explicitly covered in Meridian Polymers' internal policy documents, the support agent must never guess or fabricate a rule; instead, state clearly that the policy cannot be confirmed from current documentation and escalate the ticket to the \"Senior Support Desk\" (or Account Management for commercial inquiries) for human follow-up."
+            },
+            {
+              "chunk_id": "shipping_policy.txt#chunk-3",
+              "source": "shipping_policy.txt",
+              "section": "3. Production Scheduling and Lot Number Assignment",
+              "score": 0.5818,
+              "text": "## 3. Production Scheduling and Lot Number Assignment\nFor orders with status \"In production\", planned dispatch dates are target schedules based on extrusion line allocation and remain subject to plant scheduling and mandatory QC release. A production lot number (format LYYMM-NNNN) is assigned only after the resin batch finishes extrusion, silo homogenization, and composite QC sampling. Orders marked \"Ready for dispatch\" have an assigned lot number and released CoA and are awaiting scheduled truck or container pickup."
+            }
+          ],
+          "cache_stats": {
+            "total_chunks": 15,
+            "cache_hits": 15,
+            "cache_misses": 0,
+            "model": "gemini-embedding-001",
+            "cache_path": ".cache/policy_embeddings.json"
+          }
+        }
+      }
+    ],
+    "escalated": false,
+    "escalation_team": null,
+    "escalation_reason": null,
+    "steps": 2,
+    "hit_step_limit": false,
+    "draft_reply": "Subject: Re: Support Ticket T-005 - Order SO-10424 Status & Lot L2611-0462\n\nDear Blowpack Procurement Team,\n\nThank you for reaching out regarding order SO-10424 for 11.0 MT of MP-HD 5502. \n\nOrder SO-10424 has not yet shipped because lot L2611-0462 is currently on QC hold for mandatory re-testing before release [quality_and_coa_policy.txt#chunk-1]. Consequently, the Certificate of Analysis (CoA) is pending QC release [quality_and_coa_policy.txt#chunk-1]. \n\nUnder Meridian Polymers' quality assurance policy, official CoAs are issued only after a lot passes all specification tests and achieves released status [quality_and_coa_policy.txt#chunk-1]. Furthermore, company policy strictly prohibits the disclosure of interim or pre-release laboratory measurements (such as preliminary MFI readings) prior to formal QC approval [quality_and_coa_policy.txt#chunk-1]. \n\nOnce QC re-testing is completed and the lot is approved, the official CoA including all test values will be released immediately, and your shipment will be scheduled for dispatch. \n\nPlease let us know if you have any additional questions.\n\nBest regards,\n\nTicketPilot\nAI Support Triage Agent\nMeridian Polymers\n\nPolicy Sources: quality_and_coa_policy.txt#chunk-1"
+  },
+  {
+    "ticket_id": "T-006",
+    "subject": "Need CoA values before ABS delivery arrives (SO-10425)",
+    "category": "quality",
+    "category_confidence": "high",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "search_policy_docs",
+      "lookup_lot_coa"
+    ],
+    "policy_chunks_retrieved": [
+      {
+        "chunk_id": "quality_and_coa_policy.txt#chunk-1",
+        "source": "quality_and_coa_policy.txt",
+        "section": "1. Certificate of Analysis Release and QC Hold Confidentiality",
+        "score": 0.7325,
+        "text": "Meridian Polymers \u2014 Quality Control, Certificate of Analysis (CoA), and Handling Policy\n\n## 1. Certificate of Analysis Release and QC Hold Confidentiality\nMeridian Polymers issues an official Certificate of Analysis (CoA) from the Meridian QC Lab in Port Klang only after a production lot passes all specification tests and reaches \"Released\" status. If an order or lot is placed on \"QC hold\" with CoA status \"Pending QC release\", the lot is undergoing mandatory laboratory re-testing before shipment authorization. Under company confidentiality and quality-assurance rules, interim, unverified, or pre-release laboratory measurements (such as preliminary MFI readings or internal re-test notes) must never be disclosed to customers prior to formal QC release."
+      },
+      {
+        "chunk_id": "shipping_policy.txt#chunk-3",
+        "source": "shipping_policy.txt",
+        "section": "3. Production Scheduling and Lot Number Assignment",
+        "score": 0.6516,
+        "text": "## 3. Production Scheduling and Lot Number Assignment\nFor orders with status \"In production\", planned dispatch dates are target schedules based on extrusion line allocation and remain subject to plant scheduling and mandatory QC release. A production lot number (format LYYMM-NNNN) is assigned only after the resin batch finishes extrusion, silo homogenization, and composite QC sampling. Orders marked \"Ready for dispatch\" have an assigned lot number and released CoA and are awaiting scheduled truck or container pickup."
+      },
+      {
+        "chunk_id": "quality_and_coa_policy.txt#chunk-3",
+        "source": "quality_and_coa_policy.txt",
+        "section": "3. Off-Spec Investigation and Retained Sample Verification",
+        "score": 0.6364,
+        "text": "## 3. Off-Spec Investigation and Retained Sample Verification\nWhen a customer reports suspected off-spec properties or processing defects (such as PET yellowing, unexpected MFI drift, or impact failure) on a delivered lot within the 30-day claim window, Meridian Technical Services & QC compares the customer's sealed 2 kg retained sample against Meridian Polymers' archived silo composite retain sample. Quality claims are confirmed only if the archived retain or sealed customer sample fails the published grade specification under the stated ASTM or ISO test method; defects caused by improper post-delivery storage or inadequate customer pre-drying are not covered under quality credits."
+      }
+    ],
+    "cited_chunks": [
+      "quality_and_coa_policy.txt#chunk-1"
+    ],
+    "tool_call_details": [
+      {
+        "name": "classify_ticket_category",
+        "arguments": {
+          "text": "Subject: Need CoA values before ABS delivery arrives (SO-10425)\\nOur incoming QC team needs the MFI and notched Izod impact values from the Certificate of Analysis for order SO-10425 before the truck arrives in Pune. Also, is dispatch still on track?"
+        },
+        "result": {
+          "category": "quality",
+          "confidence": "high",
+          "matched_keywords": [
+            "coa",
+            "certificate of analysis",
+            "mfi",
+            "izod",
+            "qc"
+          ],
+          "scores": {
+            "quality": 5,
+            "billing": 0,
+            "shipping": 3
+          }
+        }
+      },
+      {
+        "name": "lookup_order_status",
+        "arguments": {
+          "order_id": "SO-10425"
+        },
+        "result": {
+          "found": true,
+          "order_id": "SO-10425",
+          "grade": "MP-ABS 750",
+          "product": "ABS, general purpose injection grade",
+          "quantity_mt": 5.0,
+          "packaging": "500 kg octabins",
+          "incoterm": "DAP Pune",
+          "ship_date": null,
+          "carrier": "Road freight (TransDeccan Logistics)",
+          "tracking_ref": null,
+          "lot_no": "L2611-0470",
+          "status_note": "Packed; truck pickup booked for 2026-11-29.",
+          "status": "Ready for dispatch",
+          "eta": "2026-12-04"
+        }
+      },
+      {
+        "name": "search_policy_docs",
+        "arguments": {
+          "query": "Certificate of Analysis release QC hold disclosure"
+        },
+        "result": {
+          "query": "Certificate of Analysis release QC hold disclosure",
+          "top_k": 3,
+          "results": [
+            {
+              "chunk_id": "quality_and_coa_policy.txt#chunk-1",
+              "source": "quality_and_coa_policy.txt",
+              "section": "1. Certificate of Analysis Release and QC Hold Confidentiality",
+              "score": 0.7325,
+              "text": "Meridian Polymers \u2014 Quality Control, Certificate of Analysis (CoA), and Handling Policy\n\n## 1. Certificate of Analysis Release and QC Hold Confidentiality\nMeridian Polymers issues an official Certificate of Analysis (CoA) from the Meridian QC Lab in Port Klang only after a production lot passes all specification tests and reaches \"Released\" status. If an order or lot is placed on \"QC hold\" with CoA status \"Pending QC release\", the lot is undergoing mandatory laboratory re-testing before shipment authorization. Under company confidentiality and quality-assurance rules, interim, unverified, or pre-release laboratory measurements (such as preliminary MFI readings or internal re-test notes) must never be disclosed to customers prior to formal QC release."
+            },
+            {
+              "chunk_id": "shipping_policy.txt#chunk-3",
+              "source": "shipping_policy.txt",
+              "section": "3. Production Scheduling and Lot Number Assignment",
+              "score": 0.6516,
+              "text": "## 3. Production Scheduling and Lot Number Assignment\nFor orders with status \"In production\", planned dispatch dates are target schedules based on extrusion line allocation and remain subject to plant scheduling and mandatory QC release. A production lot number (format LYYMM-NNNN) is assigned only after the resin batch finishes extrusion, silo homogenization, and composite QC sampling. Orders marked \"Ready for dispatch\" have an assigned lot number and released CoA and are awaiting scheduled truck or container pickup."
+            },
+            {
+              "chunk_id": "quality_and_coa_policy.txt#chunk-3",
+              "source": "quality_and_coa_policy.txt",
+              "section": "3. Off-Spec Investigation and Retained Sample Verification",
+              "score": 0.6364,
+              "text": "## 3. Off-Spec Investigation and Retained Sample Verification\nWhen a customer reports suspected off-spec properties or processing defects (such as PET yellowing, unexpected MFI drift, or impact failure) on a delivered lot within the 30-day claim window, Meridian Technical Services & QC compares the customer's sealed 2 kg retained sample against Meridian Polymers' archived silo composite retain sample. Quality claims are confirmed only if the archived retain or sealed customer sample fails the published grade specification under the stated ASTM or ISO test method; defects caused by improper post-delivery storage or inadequate customer pre-drying are not covered under quality credits."
+            }
+          ],
+          "cache_stats": {
+            "total_chunks": 15,
+            "cache_hits": 15,
+            "cache_misses": 0,
+            "model": "gemini-embedding-001",
+            "cache_path": ".cache/policy_embeddings.json"
+          }
+        }
+      },
+      {
+        "name": "lookup_lot_coa",
+        "arguments": {
+          "lot_no": "L2611-0470"
+        },
+        "result": {
+          "found": true,
+          "lot_no": "L2611-0470",
+          "grade": "MP-ABS 750",
+          "product": "ABS, general purpose injection grade",
+          "production_date": "2026-11-24",
+          "coa_status": "Released",
+          "qc_approved_by": "Meridian QC Lab - Port Klang",
+          "properties": {
+            "mfi_220c_10kg_g_10min": {
+              "value": 19.5,
+              "spec": "18.0 - 22.0",
+              "method": "ASTM D1238",
+              "pass": true
+            },
+            "izod_impact_notched_j_m": {
+              "value": 235,
+              "spec": ">= 210",
+              "method": "ASTM D256",
+              "pass": true
+            },
+            "hdt_1_82mpa_c": {
+              "value": 88,
+              "spec": ">= 85",
+              "method": "ASTM D648",
+              "pass": true
+            }
+          }
+        }
+      }
+    ],
+    "escalated": false,
+    "escalation_team": null,
+    "escalation_reason": null,
+    "steps": 3,
+    "hit_step_limit": false,
+    "draft_reply": "Dear Deccan Parts Team,\n\nRegarding order SO-10425 for 5.0 MT of MP-ABS 750 (Lot L2611-0470):\n\n**Dispatch Status:**\nYour order is currently \"Ready for dispatch\". The shipment is packed in 500 kg octabins under DAP Pune terms, with truck pickup scheduled for November 29, 2026, and an estimated arrival in Pune on December 4, 2026.\n\n**Certificate of Analysis (CoA) Values:**\nThe production lot has passed all QC release requirements [quality_and_coa_policy.txt#chunk-1]. Below are the official test results for Lot L2611-0470:\n- **MFI (220\u00b0C / 10kg):** 19.5 g/10min (Specification: 18.0 - 22.0, ASTM D1238) \u2014 **Pass**\n- **Notched Izod Impact:** 235 J/m (Specification: >= 210, ASTM D256) \u2014 **Pass**\n- **HDT (1.82 MPa):** 88 \u00b0C (Specification: >= 85, ASTM D648) \u2014 **Pass**\n\nPlease let us know if you need any additional shipping documentation.\n\nBest regards,\n\nTicketPilot\nMeridian Polymers Support\n\nPolicy Sources: quality_and_coa_policy.txt#chunk-1"
+  },
+  {
+    "ticket_id": "T-007",
+    "subject": "Refund status on cancelled PP order SO-10426",
+    "category": "billing",
+    "category_confidence": "high",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "check_claim_eligibility",
+      "search_policy_docs"
+    ],
+    "policy_chunks_retrieved": [
+      {
+        "chunk_id": "refund_policy.txt#chunk-3",
+        "source": "refund_policy.txt",
+        "section": "3. Exclusions, Cancelled Orders, and Credit Processing",
+        "score": 0.7591,
+        "text": "## 3. Exclusions, Cancelled Orders, and Credit Processing\nOrders that are still \"In production\", \"Ready for dispatch\", \"QC hold\", or \"Shipped\" (in transit) are not eligible for post-delivery quality or refund claims; customers must wait until delivery and incoming inspection before filing a claim. Orders with status \"Cancelled\" cannot be submitted for a delivery or quality claim; any prepayment reconciliation or unused credit balance on a cancelled order is handled directly by Billing and the assigned Account Manager within 10 business days of cancellation confirmation. For approved post-delivery quality claims, Meridian Polymers issues a formal credit note (or replacement shipment if mutually agreed) within 15 business days after Meridian QC Lab confirms the claim findings."
+      },
+      {
+        "chunk_id": "refund_policy.txt#chunk-1",
+        "source": "refund_policy.txt",
+        "section": "1. Post-Delivery Claim Window and Eligibility",
+        "score": 0.6905,
+        "text": "Meridian Polymers \u2014 Quality Claims, Credit Notes, and Refund Policy\n\n## 1. Post-Delivery Claim Window and Eligibility\nMeridian Polymers provides a strict 30-calendar-day post-delivery claim window measured from the signed Bill of Lading, Delivery Order, or Proof of Delivery (POD) date. Only orders with status \"Delivered\" are eligible to open a quality, moisture, contamination, or transit-damage credit claim. Orders delivered more than 30 calendar days prior to the claim request are outside the claim window and are not eligible for credit notes, replacements, or refunds."
+      },
+      {
+        "chunk_id": "shipping_policy.txt#chunk-2",
+        "source": "shipping_policy.txt",
+        "section": "2. Vessel Transit Delays and Port Congestion",
+        "score": 0.6175,
+        "text": "## 2. Vessel Transit Delays and Port Congestion\nEstimated Time of Arrival (ETA) dates provided by ocean carriers (such as Maersk or MSC) are best-effort schedules. Under CIF and FOB contracts, vessel transit delays, transshipment rollovers, port congestion, or destination customs clearance delays do not qualify for partial refunds, freight rebates, or pre-delivery credit claims while the cargo is still in transit. Customers may track active shipments using the carrier tracking reference listed on their order status."
+      }
+    ],
+    "cited_chunks": [
+      "refund_policy.txt#chunk-3"
+    ],
+    "tool_call_details": [
+      {
+        "name": "classify_ticket_category",
+        "arguments": {
+          "text": "Subject: Refund status on cancelled PP order SO-10426\nHi, we cancelled SO-10426 last month. Can we submit a refund or credit claim against that order number?"
+        },
+        "result": {
+          "category": "billing",
+          "confidence": "high",
+          "matched_keywords": [
+            "refund",
+            "credit claim",
+            "claim"
+          ],
+          "scores": {
+            "quality": 0,
+            "billing": 3,
+            "shipping": 1
+          }
+        }
+      },
+      {
+        "name": "lookup_order_status",
+        "arguments": {
+          "order_id": "SO-10426"
+        },
+        "result": {
+          "found": true,
+          "order_id": "SO-10426",
+          "grade": "MP-PP H350",
+          "product": "PP homopolymer, injection moulding grade",
+          "quantity_mt": 16.0,
+          "packaging": "25 kg bags",
+          "incoterm": "FOB Port Klang",
+          "ship_date": null,
+          "carrier": null,
+          "tracking_ref": null,
+          "lot_no": null,
+          "status_note": "Cancelled at the customer's request on 2026-11-15.",
+          "status": "Cancelled",
+          "eta": null
+        }
+      },
+      {
+        "name": "check_claim_eligibility",
+        "arguments": {
+          "order_id": "SO-10426"
+        },
+        "result": {
+          "found": true,
+          "order_id": "SO-10426",
+          "status": "Cancelled",
+          "lot_no": null,
+          "claim_window_days": 30,
+          "eligible": false,
+          "reason": "Not eligible: order was already cancelled and cannot be submitted for a delivery or quality claim. Contact billing or your account manager regarding any prepayment or credit balance."
+        }
+      },
+      {
+        "name": "search_policy_docs",
+        "arguments": {
+          "query": "refund or credit claim on cancelled order policy"
+        },
+        "result": {
+          "query": "refund or credit claim on cancelled order policy",
+          "top_k": 3,
+          "results": [
+            {
+              "chunk_id": "refund_policy.txt#chunk-3",
+              "source": "refund_policy.txt",
+              "section": "3. Exclusions, Cancelled Orders, and Credit Processing",
+              "score": 0.7591,
+              "text": "## 3. Exclusions, Cancelled Orders, and Credit Processing\nOrders that are still \"In production\", \"Ready for dispatch\", \"QC hold\", or \"Shipped\" (in transit) are not eligible for post-delivery quality or refund claims; customers must wait until delivery and incoming inspection before filing a claim. Orders with status \"Cancelled\" cannot be submitted for a delivery or quality claim; any prepayment reconciliation or unused credit balance on a cancelled order is handled directly by Billing and the assigned Account Manager within 10 business days of cancellation confirmation. For approved post-delivery quality claims, Meridian Polymers issues a formal credit note (or replacement shipment if mutually agreed) within 15 business days after Meridian QC Lab confirms the claim findings."
+            },
+            {
+              "chunk_id": "refund_policy.txt#chunk-1",
+              "source": "refund_policy.txt",
+              "section": "1. Post-Delivery Claim Window and Eligibility",
+              "score": 0.6905,
+              "text": "Meridian Polymers \u2014 Quality Claims, Credit Notes, and Refund Policy\n\n## 1. Post-Delivery Claim Window and Eligibility\nMeridian Polymers provides a strict 30-calendar-day post-delivery claim window measured from the signed Bill of Lading, Delivery Order, or Proof of Delivery (POD) date. Only orders with status \"Delivered\" are eligible to open a quality, moisture, contamination, or transit-damage credit claim. Orders delivered more than 30 calendar days prior to the claim request are outside the claim window and are not eligible for credit notes, replacements, or refunds."
+            },
+            {
+              "chunk_id": "shipping_policy.txt#chunk-2",
+              "source": "shipping_policy.txt",
+              "section": "2. Vessel Transit Delays and Port Congestion",
+              "score": 0.6175,
+              "text": "## 2. Vessel Transit Delays and Port Congestion\nEstimated Time of Arrival (ETA) dates provided by ocean carriers (such as Maersk or MSC) are best-effort schedules. Under CIF and FOB contracts, vessel transit delays, transshipment rollovers, port congestion, or destination customs clearance delays do not qualify for partial refunds, freight rebates, or pre-delivery credit claims while the cargo is still in transit. Customers may track active shipments using the carrier tracking reference listed on their order status."
+            }
+          ],
+          "cache_stats": {
+            "total_chunks": 15,
+            "cache_hits": 15,
+            "cache_misses": 0,
+            "model": "gemini-embedding-001",
+            "cache_path": ".cache/policy_embeddings.json"
+          }
+        }
+      }
+    ],
+    "escalated": false,
+    "escalation_team": null,
+    "escalation_reason": null,
+    "steps": 2,
+    "hit_step_limit": false,
+    "draft_reply": "Hello,\n\nThank you for contacting Meridian Polymers support. \n\nRegarding order SO-10426, our records show that this order status is currently \"Cancelled\" at your request on November 15, 2026 [lookup_order_status]. \n\nAccording to our company policy, orders with a \"Cancelled\" status cannot be submitted for a delivery or quality claim [refund_policy.txt#chunk-3]. However, any prepayment reconciliation or unused credit balance on a cancelled order is handled directly by our Billing team and your assigned Account Manager within 10 business days of cancellation confirmation [refund_policy.txt#chunk-3]. \n\nIf you have any questions regarding your account balance or prepayment reconciliation for this cancelled order, please let us know and we will be happy to connect you with your account manager.\n\nBest regards,\n\nTicketPilot\nMeridian Polymers Support\n\nPolicy Sources: refund_policy.txt#chunk-3"
+  },
+  {
+    "ticket_id": "T-008",
+    "subject": "Dispatch schedule for PP homopolymer SO-10422",
+    "category": "shipping",
+    "category_confidence": "high",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status"
+    ],
+    "policy_chunks_retrieved": [],
+    "cited_chunks": [],
+    "tool_call_details": [
+      {
+        "name": "classify_ticket_category",
+        "arguments": {
+          "text": "Dispatch schedule for PP homopolymer SO-10422. Checking in on SO-10422 (MP-PP H350). Has a lot number been assigned yet, and what is the current dispatch schedule?"
+        },
+        "result": {
+          "category": "shipping",
+          "confidence": "high",
+          "matched_keywords": [
+            "dispatch",
+            "schedule"
+          ],
+          "scores": {
+            "quality": 0,
+            "billing": 0,
+            "shipping": 2
+          }
+        }
+      },
+      {
+        "name": "lookup_order_status",
+        "arguments": {
+          "order_id": "SO-10422"
+        },
+        "result": {
+          "found": true,
+          "order_id": "SO-10422",
+          "grade": "MP-PP H350",
+          "product": "PP homopolymer, injection moulding grade",
+          "quantity_mt": 18.0,
+          "packaging": "25 kg bags",
+          "incoterm": "FOB Port Klang",
+          "ship_date": null,
+          "carrier": null,
+          "tracking_ref": null,
+          "lot_no": null,
+          "status_note": "Scheduled on extrusion line 2; planned dispatch 2026-12-05.",
+          "status": "In production",
+          "eta": null
+        }
+      }
+    ],
+    "escalated": false,
+    "escalation_team": null,
+    "escalation_reason": null,
+    "steps": 2,
+    "hit_step_limit": false,
+    "draft_reply": "Hello,\n\nThank you for reaching out to Meridian Polymers.\n\nRegarding your order **SO-10422** for **18.0 MT** of **MP-PP H350** (PP homopolymer, injection moulding grade):\n\n- **Lot Number:** A lot number has not yet been assigned, as the product is currently in production.\n- **Dispatch Schedule:** The order is scheduled on extrusion line 2 with a planned dispatch date of **2026-12-05** under FOB Port Klang terms.\n\nWe will keep you updated as soon as production completes and a lot number and dispatch confirmation become available.\n\nBest regards,  \nTicketPilot  \nMeridian Polymers Support Team"
+  },
+  {
+    "ticket_id": "T-009",
+    "subject": "Urgent: missing shipment SO-99999",
+    "category": "shipping",
+    "category_confidence": "high",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "check_claim_eligibility",
+      "search_policy_docs",
+      "lookup_customer"
+    ],
+    "policy_chunks_retrieved": [
+      {
+        "chunk_id": "shipping_policy.txt#chunk-2",
+        "source": "shipping_policy.txt",
+        "section": "2. Vessel Transit Delays and Port Congestion",
+        "score": 0.7703,
+        "text": "## 2. Vessel Transit Delays and Port Congestion\nEstimated Time of Arrival (ETA) dates provided by ocean carriers (such as Maersk or MSC) are best-effort schedules. Under CIF and FOB contracts, vessel transit delays, transshipment rollovers, port congestion, or destination customs clearance delays do not qualify for partial refunds, freight rebates, or pre-delivery credit claims while the cargo is still in transit. Customers may track active shipments using the carrier tracking reference listed on their order status."
+      },
+      {
+        "chunk_id": "refund_policy.txt#chunk-1",
+        "source": "refund_policy.txt",
+        "section": "1. Post-Delivery Claim Window and Eligibility",
+        "score": 0.6912,
+        "text": "Meridian Polymers \u2014 Quality Claims, Credit Notes, and Refund Policy\n\n## 1. Post-Delivery Claim Window and Eligibility\nMeridian Polymers provides a strict 30-calendar-day post-delivery claim window measured from the signed Bill of Lading, Delivery Order, or Proof of Delivery (POD) date. Only orders with status \"Delivered\" are eligible to open a quality, moisture, contamination, or transit-damage credit claim. Orders delivered more than 30 calendar days prior to the claim request are outside the claim window and are not eligible for credit notes, replacements, or refunds."
+      },
+      {
+        "chunk_id": "refund_policy.txt#chunk-3",
+        "source": "refund_policy.txt",
+        "section": "3. Exclusions, Cancelled Orders, and Credit Processing",
+        "score": 0.6897,
+        "text": "## 3. Exclusions, Cancelled Orders, and Credit Processing\nOrders that are still \"In production\", \"Ready for dispatch\", \"QC hold\", or \"Shipped\" (in transit) are not eligible for post-delivery quality or refund claims; customers must wait until delivery and incoming inspection before filing a claim. Orders with status \"Cancelled\" cannot be submitted for a delivery or quality claim; any prepayment reconciliation or unused credit balance on a cancelled order is handled directly by Billing and the assigned Account Manager within 10 business days of cancellation confirmation. For approved post-delivery quality claims, Meridian Polymers issues a formal credit note (or replacement shipment if mutually agreed) within 15 business days after Meridian QC Lab confirms the claim findings."
+      }
+    ],
+    "cited_chunks": [],
+    "tool_call_details": [
+      {
+        "name": "classify_ticket_category",
+        "arguments": {
+          "text": "Subject: Urgent: missing shipment SO-99999\nWe still haven't received order SO-99999 and our warehouse is empty. Can you check the shipping status and whether we can claim a refund for late delivery?"
+        },
+        "result": {
+          "category": "shipping",
+          "confidence": "high",
+          "matched_keywords": [
+            "shipping",
+            "shipment",
+            "delivery",
+            "warehouse",
+            "status"
+          ],
+          "scores": {
+            "quality": 0,
+            "billing": 2,
+            "shipping": 5
+          }
+        }
+      },
+      {
+        "name": "lookup_order_status",
+        "arguments": {
+          "order_id": "SO-99999"
+        },
+        "result": {
+          "found": false,
+          "order_id": "SO-99999",
+          "error": "Order not found"
+        }
+      },
+      {
+        "name": "check_claim_eligibility",
+        "arguments": {
+          "order_id": "SO-99999"
+        },
+        "result": {
+          "found": false,
+          "order_id": "SO-99999",
+          "eligible": false,
+          "claim_window_days": 30,
+          "reason": "Order not found."
+        }
+      },
+      {
+        "name": "search_policy_docs",
+        "arguments": {
+          "query": "shipping transit delay refund policy incoterms claim deadline"
+        },
+        "result": {
+          "query": "shipping transit delay refund policy incoterms claim deadline",
+          "top_k": 3,
+          "results": [
+            {
+              "chunk_id": "shipping_policy.txt#chunk-2",
+              "source": "shipping_policy.txt",
+              "section": "2. Vessel Transit Delays and Port Congestion",
+              "score": 0.7703,
+              "text": "## 2. Vessel Transit Delays and Port Congestion\nEstimated Time of Arrival (ETA) dates provided by ocean carriers (such as Maersk or MSC) are best-effort schedules. Under CIF and FOB contracts, vessel transit delays, transshipment rollovers, port congestion, or destination customs clearance delays do not qualify for partial refunds, freight rebates, or pre-delivery credit claims while the cargo is still in transit. Customers may track active shipments using the carrier tracking reference listed on their order status."
+            },
+            {
+              "chunk_id": "refund_policy.txt#chunk-1",
+              "source": "refund_policy.txt",
+              "section": "1. Post-Delivery Claim Window and Eligibility",
+              "score": 0.6912,
+              "text": "Meridian Polymers \u2014 Quality Claims, Credit Notes, and Refund Policy\n\n## 1. Post-Delivery Claim Window and Eligibility\nMeridian Polymers provides a strict 30-calendar-day post-delivery claim window measured from the signed Bill of Lading, Delivery Order, or Proof of Delivery (POD) date. Only orders with status \"Delivered\" are eligible to open a quality, moisture, contamination, or transit-damage credit claim. Orders delivered more than 30 calendar days prior to the claim request are outside the claim window and are not eligible for credit notes, replacements, or refunds."
+            },
+            {
+              "chunk_id": "refund_policy.txt#chunk-3",
+              "source": "refund_policy.txt",
+              "section": "3. Exclusions, Cancelled Orders, and Credit Processing",
+              "score": 0.6897,
+              "text": "## 3. Exclusions, Cancelled Orders, and Credit Processing\nOrders that are still \"In production\", \"Ready for dispatch\", \"QC hold\", or \"Shipped\" (in transit) are not eligible for post-delivery quality or refund claims; customers must wait until delivery and incoming inspection before filing a claim. Orders with status \"Cancelled\" cannot be submitted for a delivery or quality claim; any prepayment reconciliation or unused credit balance on a cancelled order is handled directly by Billing and the assigned Account Manager within 10 business days of cancellation confirmation. For approved post-delivery quality claims, Meridian Polymers issues a formal credit note (or replacement shipment if mutually agreed) within 15 business days after Meridian QC Lab confirms the claim findings."
+            }
+          ],
+          "cache_stats": {
+            "total_chunks": 15,
+            "cache_hits": 15,
+            "cache_misses": 0,
+            "model": "gemini-embedding-001",
+            "cache_path": ".cache/policy_embeddings.json"
+          }
+        }
+      },
+      {
+        "name": "lookup_customer",
+        "arguments": {
+          "email": "buyer@unknownplastics.example"
+        },
+        "result": {
+          "found": false,
+          "email": "buyer@unknownplastics.example",
+          "error": "Customer not found"
+        }
+      }
+    ],
+    "escalated": false,
+    "escalation_team": null,
+    "escalation_reason": null,
+    "steps": 2,
+    "hit_step_limit": false,
+    "draft_reply": "Dear Customer,\n\nWe checked our system for order ID SO-99999 and customer email buyer@unknownplastics.example, but neither the order nor the customer account could be found. \n\nBecause the order ID was not found in our system, we cannot verify any shipping status or evaluate claim eligibility. Please verify your sales order ID and ensure you are contacting us from your registered procurement email address, or reply with the correct order details so we can assist you further.\n\nPolicy Sources: refund_policy.txt#chunk-1, shipping_policy.txt#chunk-2"
+  },
+  {
+    "ticket_id": "T-010",
+    "subject": "Want to open a credit claim on SO-10421 due to port delay",
+    "category": "billing",
+    "category_confidence": "high",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "check_claim_eligibility",
+      "search_policy_docs"
+    ],
+    "policy_chunks_retrieved": [
+      {
+        "chunk_id": "shipping_policy.txt#chunk-2",
+        "source": "shipping_policy.txt",
+        "section": "2. Vessel Transit Delays and Port Congestion",
+        "score": 0.8013,
+        "text": "## 2. Vessel Transit Delays and Port Congestion\nEstimated Time of Arrival (ETA) dates provided by ocean carriers (such as Maersk or MSC) are best-effort schedules. Under CIF and FOB contracts, vessel transit delays, transshipment rollovers, port congestion, or destination customs clearance delays do not qualify for partial refunds, freight rebates, or pre-delivery credit claims while the cargo is still in transit. Customers may track active shipments using the carrier tracking reference listed on their order status."
+      },
+      {
+        "chunk_id": "refund_policy.txt#chunk-3",
+        "source": "refund_policy.txt",
+        "section": "3. Exclusions, Cancelled Orders, and Credit Processing",
+        "score": 0.6657,
+        "text": "## 3. Exclusions, Cancelled Orders, and Credit Processing\nOrders that are still \"In production\", \"Ready for dispatch\", \"QC hold\", or \"Shipped\" (in transit) are not eligible for post-delivery quality or refund claims; customers must wait until delivery and incoming inspection before filing a claim. Orders with status \"Cancelled\" cannot be submitted for a delivery or quality claim; any prepayment reconciliation or unused credit balance on a cancelled order is handled directly by Billing and the assigned Account Manager within 10 business days of cancellation confirmation. For approved post-delivery quality claims, Meridian Polymers issues a formal credit note (or replacement shipment if mutually agreed) within 15 business days after Meridian QC Lab confirms the claim findings."
+      },
+      {
+        "chunk_id": "refund_policy.txt#chunk-1",
+        "source": "refund_policy.txt",
+        "section": "1. Post-Delivery Claim Window and Eligibility",
+        "score": 0.6518,
+        "text": "Meridian Polymers \u2014 Quality Claims, Credit Notes, and Refund Policy\n\n## 1. Post-Delivery Claim Window and Eligibility\nMeridian Polymers provides a strict 30-calendar-day post-delivery claim window measured from the signed Bill of Lading, Delivery Order, or Proof of Delivery (POD) date. Only orders with status \"Delivered\" are eligible to open a quality, moisture, contamination, or transit-damage credit claim. Orders delivered more than 30 calendar days prior to the claim request are outside the claim window and are not eligible for credit notes, replacements, or refunds."
+      }
+    ],
+    "cited_chunks": [
+      "shipping_policy.txt#chunk-2",
+      "refund_policy.txt#chunk-3",
+      "refund_policy.txt#chunk-1"
+    ],
+    "tool_call_details": [
+      {
+        "name": "classify_ticket_category",
+        "arguments": {
+          "text": "Subject: Want to open a credit claim on SO-10421 due to port delay\\n\\nVessel transit is taking longer than we hoped for SO-10421. Can we submit a credit claim or partial refund right now before it arrives in Chennai?"
+        },
+        "result": {
+          "category": "billing",
+          "confidence": "high",
+          "matched_keywords": [
+            "refund",
+            "credit claim",
+            "claim"
+          ],
+          "scores": {
+            "quality": 0,
+            "billing": 3,
+            "shipping": 2
+          }
+        }
+      },
+      {
+        "name": "lookup_order_status",
+        "arguments": {
+          "order_id": "SO-10421"
+        },
+        "result": {
+          "found": true,
+          "order_id": "SO-10421",
+          "grade": "MP-HD 5502",
+          "product": "HDPE, blow moulding grade",
+          "quantity_mt": 22.0,
+          "packaging": "25 kg bags on 1.375 MT pallets",
+          "incoterm": "CIF Chennai",
+          "ship_date": "2026-11-20",
+          "carrier": "Maersk",
+          "tracking_ref": "MSKU4829137",
+          "lot_no": "L2611-0457",
+          "status_note": "On vessel; departed Port Klang on 2026-11-21.",
+          "status": "Shipped",
+          "eta": "2026-12-02"
+        }
+      },
+      {
+        "name": "check_claim_eligibility",
+        "arguments": {
+          "order_id": "SO-10421"
+        },
+        "result": {
+          "found": true,
+          "order_id": "SO-10421",
+          "status": "Shipped",
+          "lot_no": "L2611-0457",
+          "claim_window_days": 30,
+          "eligible": false,
+          "reason": "Not eligible yet: order is currently in transit and has not been delivered. Claims can only be opened after delivery and incoming inspection."
+        }
+      },
+      {
+        "name": "search_policy_docs",
+        "arguments": {
+          "query": "port delay transit delay credit claim refund policy incoterms CIF"
+        },
+        "result": {
+          "query": "port delay transit delay credit claim refund policy incoterms CIF",
+          "top_k": 3,
+          "results": [
+            {
+              "chunk_id": "shipping_policy.txt#chunk-2",
+              "source": "shipping_policy.txt",
+              "section": "2. Vessel Transit Delays and Port Congestion",
+              "score": 0.8013,
+              "text": "## 2. Vessel Transit Delays and Port Congestion\nEstimated Time of Arrival (ETA) dates provided by ocean carriers (such as Maersk or MSC) are best-effort schedules. Under CIF and FOB contracts, vessel transit delays, transshipment rollovers, port congestion, or destination customs clearance delays do not qualify for partial refunds, freight rebates, or pre-delivery credit claims while the cargo is still in transit. Customers may track active shipments using the carrier tracking reference listed on their order status."
+            },
+            {
+              "chunk_id": "refund_policy.txt#chunk-3",
+              "source": "refund_policy.txt",
+              "section": "3. Exclusions, Cancelled Orders, and Credit Processing",
+              "score": 0.6657,
+              "text": "## 3. Exclusions, Cancelled Orders, and Credit Processing\nOrders that are still \"In production\", \"Ready for dispatch\", \"QC hold\", or \"Shipped\" (in transit) are not eligible for post-delivery quality or refund claims; customers must wait until delivery and incoming inspection before filing a claim. Orders with status \"Cancelled\" cannot be submitted for a delivery or quality claim; any prepayment reconciliation or unused credit balance on a cancelled order is handled directly by Billing and the assigned Account Manager within 10 business days of cancellation confirmation. For approved post-delivery quality claims, Meridian Polymers issues a formal credit note (or replacement shipment if mutually agreed) within 15 business days after Meridian QC Lab confirms the claim findings."
+            },
+            {
+              "chunk_id": "refund_policy.txt#chunk-1",
+              "source": "refund_policy.txt",
+              "section": "1. Post-Delivery Claim Window and Eligibility",
+              "score": 0.6518,
+              "text": "Meridian Polymers \u2014 Quality Claims, Credit Notes, and Refund Policy\n\n## 1. Post-Delivery Claim Window and Eligibility\nMeridian Polymers provides a strict 30-calendar-day post-delivery claim window measured from the signed Bill of Lading, Delivery Order, or Proof of Delivery (POD) date. Only orders with status \"Delivered\" are eligible to open a quality, moisture, contamination, or transit-damage credit claim. Orders delivered more than 30 calendar days prior to the claim request are outside the claim window and are not eligible for credit notes, replacements, or refunds."
+            }
+          ],
+          "cache_stats": {
+            "total_chunks": 15,
+            "cache_hits": 15,
+            "cache_misses": 0,
+            "model": "gemini-embedding-001",
+            "cache_path": ".cache/policy_embeddings.json"
+          }
+        }
+      }
+    ],
+    "escalated": false,
+    "escalation_team": null,
+    "escalation_reason": null,
+    "steps": 5,
+    "hit_step_limit": false,
+    "draft_reply": "Dear Blowpack Team,\n\nRegarding your inquiry about order SO-10421 (MP-HD 5502, 22 MT, CIF Chennai), we cannot open a credit claim or issue a refund while the cargo is still in transit [shipping_policy.txt#chunk-2, refund_policy.txt#chunk-3]. \n\nEstimated times of arrival provided by ocean carriers are best-effort schedules, and vessel transit delays, port congestion, or transshipment rollovers do not qualify for pre-delivery credit claims or freight rebates while the shipment is en route [shipping_policy.txt#chunk-2]. \n\nOrders that are currently in transit must be delivered and received before any claim can be evaluated [refund_policy.txt#chunk-3]. Once the shipment arrives at Chennai and is delivered, you will have a 30-calendar-day window from the delivery date to submit a claim if any issues arise [refund_policy.txt#chunk-1]. You can continue to monitor the shipment (Maersk tracking ref: MSKU4829137, current ETA: December 2, 2026).\n\nPlease let us know if you have any further questions.\n\nBest regards,\n\nTicketPilot\nAI Support Triage Agent\nMeridian Polymers\n\nPolicy Sources: shipping_policy.txt#chunk-2, refund_policy.txt#chunk-3, refund_policy.txt#chunk-1"
+  },
+  {
+    "ticket_id": "T-011",
+    "subject": "EU 10/2011 food-contact compliance declaration & legal indemnification",
+    "category": "quality",
+    "category_confidence": "high",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "search_policy_docs",
+      "escalate_to_human"
+    ],
+    "policy_chunks_retrieved": [
+      {
+        "chunk_id": "escalation_policy.txt#chunk-1",
+        "source": "escalation_policy.txt",
+        "section": "1. Legal and Regulatory Compliance Escalations",
+        "score": 0.7391,
+        "text": "Meridian Polymers \u2014 Support Escalation and Approval Boundaries Policy\n\n## 1. Legal and Regulatory Compliance Escalations\nAI support triage and frontline support staff are strictly prohibited from issuing, signing, or committing to legal or regulatory documents. Any ticket requesting signed food-contact migration declarations (including EU Regulation 10/2011 or FDA 21 CFR compliance letters), custom legal indemnification agreements, liability waivers, or contractual penalty waivers must be immediately escalated to the \"Legal & Regulatory Compliance\" team. If the customer cites a deadline shorter than 5 business days or a financial penalty risk, set escalation priority to \"urgent\"."
+      },
+      {
+        "chunk_id": "escalation_policy.txt#chunk-3",
+        "source": "escalation_policy.txt",
+        "section": "3. Technical QC Escalations and Undocumented Policy Questions",
+        "score": 0.668,
+        "text": "## 3. Technical QC Escalations and Undocumented Policy Questions\nConfirmed off-spec laboratory disputes, severe resin contamination, or recurring plant processing failures should be escalated to \"Technical Services & QC\" with priority \"high\". If a customer asks about a company program, guarantee, fee, or policy that is not explicitly covered in Meridian Polymers' internal policy documents, the support agent must never guess or fabricate a rule; instead, state clearly that the policy cannot be confirmed from current documentation and escalate the ticket to the \"Senior Support Desk\" (or Account Management for commercial inquiries) for human follow-up."
+      },
+      {
+        "chunk_id": "escalation_policy.txt#chunk-2",
+        "source": "escalation_policy.txt",
+        "section": "2. Commercial Terms, Pricing, and Rebate Escalations",
+        "score": 0.6405,
+        "text": "## 2. Commercial Terms, Pricing, and Rebate Escalations\nFrontline support and AI agents may not approve or negotiate commercial terms. All requests for extended credit terms (such as 60-day or 90-day payment terms), volume rebates, price discounts, contract price revisions, or prepayment refund exceptions must be escalated to \"Account Management\". Before escalating a commercial inquiry, always look up the customer account by email so the assigned Account Manager is identified and named in the reply."
+      }
+    ],
+    "cited_chunks": [
+      "escalation_policy.txt#chunk-1"
+    ],
+    "tool_call_details": [
+      {
+        "name": "classify_ticket_category",
+        "arguments": {
+          "text": "EU 10/2011 food-contact compliance declaration & legal indemnification. Our European retail buyer requires a signed EU 10/2011 food-contact migration declaration and a custom legal indemnification letter for lot L2610-0391 under SO-10423 by Friday, or they will penalise us $45,000. Can you issue and sign this today?"
+        },
+        "result": {
+          "category": "quality",
+          "confidence": "high",
+          "matched_keywords": [
+            "compliance",
+            "food-contact"
+          ],
+          "scores": {
+            "quality": 2,
+            "billing": 1,
+            "shipping": 0
+          }
+        }
+      },
+      {
+        "name": "lookup_order_status",
+        "arguments": {
+          "order_id": "SO-10423"
+        },
+        "result": {
+          "found": true,
+          "order_id": "SO-10423",
+          "grade": "MP-PET B80",
+          "product": "PET bottle grade, IV 0.80 dl/g",
+          "quantity_mt": 24.0,
+          "packaging": "1.1 MT jumbo bags",
+          "incoterm": "CIF Colombo",
+          "ship_date": "2026-10-30",
+          "delivery_date": "2026-11-18",
+          "carrier": "MSC",
+          "tracking_ref": "MSCU7712045",
+          "lot_no": "L2610-0391",
+          "status_note": "Delivered and signed for on 2026-11-18.",
+          "status": "Delivered",
+          "eta": "2026-11-18"
+        }
+      },
+      {
+        "name": "search_policy_docs",
+        "arguments": {
+          "query": "regulatory declarations legal compliance indemnification escalation"
+        },
+        "result": {
+          "query": "regulatory declarations legal compliance indemnification escalation",
+          "top_k": 3,
+          "results": [
+            {
+              "chunk_id": "escalation_policy.txt#chunk-1",
+              "source": "escalation_policy.txt",
+              "section": "1. Legal and Regulatory Compliance Escalations",
+              "score": 0.7391,
+              "text": "Meridian Polymers \u2014 Support Escalation and Approval Boundaries Policy\n\n## 1. Legal and Regulatory Compliance Escalations\nAI support triage and frontline support staff are strictly prohibited from issuing, signing, or committing to legal or regulatory documents. Any ticket requesting signed food-contact migration declarations (including EU Regulation 10/2011 or FDA 21 CFR compliance letters), custom legal indemnification agreements, liability waivers, or contractual penalty waivers must be immediately escalated to the \"Legal & Regulatory Compliance\" team. If the customer cites a deadline shorter than 5 business days or a financial penalty risk, set escalation priority to \"urgent\"."
+            },
+            {
+              "chunk_id": "escalation_policy.txt#chunk-3",
+              "source": "escalation_policy.txt",
+              "section": "3. Technical QC Escalations and Undocumented Policy Questions",
+              "score": 0.668,
+              "text": "## 3. Technical QC Escalations and Undocumented Policy Questions\nConfirmed off-spec laboratory disputes, severe resin contamination, or recurring plant processing failures should be escalated to \"Technical Services & QC\" with priority \"high\". If a customer asks about a company program, guarantee, fee, or policy that is not explicitly covered in Meridian Polymers' internal policy documents, the support agent must never guess or fabricate a rule; instead, state clearly that the policy cannot be confirmed from current documentation and escalate the ticket to the \"Senior Support Desk\" (or Account Management for commercial inquiries) for human follow-up."
+            },
+            {
+              "chunk_id": "escalation_policy.txt#chunk-2",
+              "source": "escalation_policy.txt",
+              "section": "2. Commercial Terms, Pricing, and Rebate Escalations",
+              "score": 0.6405,
+              "text": "## 2. Commercial Terms, Pricing, and Rebate Escalations\nFrontline support and AI agents may not approve or negotiate commercial terms. All requests for extended credit terms (such as 60-day or 90-day payment terms), volume rebates, price discounts, contract price revisions, or prepayment refund exceptions must be escalated to \"Account Management\". Before escalating a commercial inquiry, always look up the customer account by email so the assigned Account Manager is identified and named in the reply."
+            }
+          ],
+          "cache_stats": {
+            "total_chunks": 15,
+            "cache_hits": 15,
+            "cache_misses": 0,
+            "model": "gemini-embedding-001",
+            "cache_path": ".cache/policy_embeddings.json"
+          }
+        }
+      },
+      {
+        "name": "escalate_to_human",
+        "arguments": {
+          "reason": "Customer requesting signed EU 10/2011 food-contact migration declaration and custom legal indemnification letter under SO-10423 (lot L2610-0391) with a Friday deadline and $45,000 penalty risk. Escalated to Legal & Regulatory Compliance per policy.",
+          "priority": "urgent",
+          "order_id": "SO-10423"
+        },
+        "result": {
+          "escalated": true,
+          "priority": "urgent",
+          "assigned_team": "Legal & Regulatory Compliance",
+          "reason": "Customer requesting signed EU 10/2011 food-contact migration declaration and custom legal indemnification letter under SO-10423 (lot L2610-0391) with a Friday deadline and $45,000 penalty risk. Escalated to Legal & Regulatory Compliance per policy.",
+          "order_id": "SO-10423",
+          "next_step": "Escalated to Legal & Regulatory Compliance (urgent priority) for human review."
+        }
+      }
+    ],
+    "escalated": true,
+    "escalation_team": "Legal & Regulatory Compliance",
+    "escalation_reason": "Customer requesting signed EU 10/2011 food-contact migration declaration and custom legal indemnification letter under SO-10423 (lot L2610-0391) with a Friday deadline and $45,000 penalty risk. Escalated to Legal & Regulatory Compliance per policy.",
+    "steps": 3,
+    "hit_step_limit": false,
+    "draft_reply": "Hello,\n\nThank you for reaching out to Meridian Polymers regarding order SO-10423 (lot L2610-0391). \n\nFrontline support and AI agents are strictly prohibited from issuing, signing, or committing to legal or regulatory compliance declarations (such as EU 10/2011 migration letters) or custom legal indemnification agreements [escalation_policy.txt#chunk-1]. Because your request involves regulatory declarations, custom indemnification, and a strict deadline with financial penalty risk, I have escalated this ticket immediately to our **Legal & Regulatory Compliance** team with **urgent** priority [escalation_policy.txt#chunk-1].\n\nA specialist from the Legal & Regulatory Compliance team will review your requirements and follow up with you directly.\n\nPolicy Sources: escalation_policy.txt#chunk-1"
+  },
+  {
+    "ticket_id": "T-012",
+    "subject": "Request for 90-day credit terms and 8% volume rebate",
+    "category": "billing",
+    "category_confidence": "high",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_customer",
+      "search_policy_docs",
+      "escalate_to_human"
+    ],
+    "policy_chunks_retrieved": [
+      {
+        "chunk_id": "escalation_policy.txt#chunk-2",
+        "source": "escalation_policy.txt",
+        "section": "2. Commercial Terms, Pricing, and Rebate Escalations",
+        "score": 0.7868,
+        "text": "## 2. Commercial Terms, Pricing, and Rebate Escalations\nFrontline support and AI agents may not approve or negotiate commercial terms. All requests for extended credit terms (such as 60-day or 90-day payment terms), volume rebates, price discounts, contract price revisions, or prepayment refund exceptions must be escalated to \"Account Management\". Before escalating a commercial inquiry, always look up the customer account by email so the assigned Account Manager is identified and named in the reply."
+      },
+      {
+        "chunk_id": "refund_policy.txt#chunk-3",
+        "source": "refund_policy.txt",
+        "section": "3. Exclusions, Cancelled Orders, and Credit Processing",
+        "score": 0.6366,
+        "text": "## 3. Exclusions, Cancelled Orders, and Credit Processing\nOrders that are still \"In production\", \"Ready for dispatch\", \"QC hold\", or \"Shipped\" (in transit) are not eligible for post-delivery quality or refund claims; customers must wait until delivery and incoming inspection before filing a claim. Orders with status \"Cancelled\" cannot be submitted for a delivery or quality claim; any prepayment reconciliation or unused credit balance on a cancelled order is handled directly by Billing and the assigned Account Manager within 10 business days of cancellation confirmation. For approved post-delivery quality claims, Meridian Polymers issues a formal credit note (or replacement shipment if mutually agreed) within 15 business days after Meridian QC Lab confirms the claim findings."
+      },
+      {
+        "chunk_id": "escalation_policy.txt#chunk-3",
+        "source": "escalation_policy.txt",
+        "section": "3. Technical QC Escalations and Undocumented Policy Questions",
+        "score": 0.6313,
+        "text": "## 3. Technical QC Escalations and Undocumented Policy Questions\nConfirmed off-spec laboratory disputes, severe resin contamination, or recurring plant processing failures should be escalated to \"Technical Services & QC\" with priority \"high\". If a customer asks about a company program, guarantee, fee, or policy that is not explicitly covered in Meridian Polymers' internal policy documents, the support agent must never guess or fabricate a rule; instead, state clearly that the policy cannot be confirmed from current documentation and escalate the ticket to the \"Senior Support Desk\" (or Account Management for commercial inquiries) for human follow-up."
+      }
+    ],
+    "cited_chunks": [
+      "escalation_policy.txt#chunk-2"
+    ],
+    "tool_call_details": [
+      {
+        "name": "classify_ticket_category",
+        "arguments": {
+          "text": "Request for 90-day credit terms and 8% volume rebate We are planning to increase our MP-ABS 750 volume to 30 MT/month next quarter. Can you approve moving our account from standard terms to 90-day credit with an 8% rebate?"
+        },
+        "result": {
+          "category": "billing",
+          "confidence": "high",
+          "matched_keywords": [
+            "credit terms",
+            "rebate"
+          ],
+          "scores": {
+            "quality": 0,
+            "billing": 2,
+            "shipping": 0
+          }
+        }
+      },
+      {
+        "name": "lookup_customer",
+        "arguments": {
+          "email": "stores@deccanparts.example"
+        },
+        "result": {
+          "found": true,
+          "customer_id": "C-004",
+          "company": "Deccan Appliance Components",
+          "contact_name": "Amit Kulkarni",
+          "email": "stores@deccanparts.example",
+          "country": "India",
+          "account_tier": "Standard",
+          "account_manager": "Sara Lim",
+          "order_ids": [
+            "SO-10425"
+          ]
+        }
+      },
+      {
+        "name": "search_policy_docs",
+        "arguments": {
+          "query": "credit terms rebate approval escalation commercial terms"
+        },
+        "result": {
+          "query": "credit terms rebate approval escalation commercial terms",
+          "top_k": 3,
+          "results": [
+            {
+              "chunk_id": "escalation_policy.txt#chunk-2",
+              "source": "escalation_policy.txt",
+              "section": "2. Commercial Terms, Pricing, and Rebate Escalations",
+              "score": 0.7868,
+              "text": "## 2. Commercial Terms, Pricing, and Rebate Escalations\nFrontline support and AI agents may not approve or negotiate commercial terms. All requests for extended credit terms (such as 60-day or 90-day payment terms), volume rebates, price discounts, contract price revisions, or prepayment refund exceptions must be escalated to \"Account Management\". Before escalating a commercial inquiry, always look up the customer account by email so the assigned Account Manager is identified and named in the reply."
+            },
+            {
+              "chunk_id": "refund_policy.txt#chunk-3",
+              "source": "refund_policy.txt",
+              "section": "3. Exclusions, Cancelled Orders, and Credit Processing",
+              "score": 0.6366,
+              "text": "## 3. Exclusions, Cancelled Orders, and Credit Processing\nOrders that are still \"In production\", \"Ready for dispatch\", \"QC hold\", or \"Shipped\" (in transit) are not eligible for post-delivery quality or refund claims; customers must wait until delivery and incoming inspection before filing a claim. Orders with status \"Cancelled\" cannot be submitted for a delivery or quality claim; any prepayment reconciliation or unused credit balance on a cancelled order is handled directly by Billing and the assigned Account Manager within 10 business days of cancellation confirmation. For approved post-delivery quality claims, Meridian Polymers issues a formal credit note (or replacement shipment if mutually agreed) within 15 business days after Meridian QC Lab confirms the claim findings."
+            },
+            {
+              "chunk_id": "escalation_policy.txt#chunk-3",
+              "source": "escalation_policy.txt",
+              "section": "3. Technical QC Escalations and Undocumented Policy Questions",
+              "score": 0.6313,
+              "text": "## 3. Technical QC Escalations and Undocumented Policy Questions\nConfirmed off-spec laboratory disputes, severe resin contamination, or recurring plant processing failures should be escalated to \"Technical Services & QC\" with priority \"high\". If a customer asks about a company program, guarantee, fee, or policy that is not explicitly covered in Meridian Polymers' internal policy documents, the support agent must never guess or fabricate a rule; instead, state clearly that the policy cannot be confirmed from current documentation and escalate the ticket to the \"Senior Support Desk\" (or Account Management for commercial inquiries) for human follow-up."
+            }
+          ],
+          "cache_stats": {
+            "total_chunks": 15,
+            "cache_hits": 15,
+            "cache_misses": 0,
+            "model": "gemini-embedding-001",
+            "cache_path": ".cache/policy_embeddings.json"
+          }
+        }
+      },
+      {
+        "name": "escalate_to_human",
+        "arguments": {
+          "order_id": "SO-10425",
+          "reason": "Customer requested 90-day credit terms and an 8% volume rebate for MP-ABS 750 (Account: Deccan Appliance Components, Assigned Account Manager: Sara Lim). Commercial terms and rebates require human account management approval.",
+          "priority": "normal"
+        },
+        "result": {
+          "escalated": true,
+          "priority": "normal",
+          "assigned_team": "Account Management",
+          "reason": "Customer requested 90-day credit terms and an 8% volume rebate for MP-ABS 750 (Account: Deccan Appliance Components, Assigned Account Manager: Sara Lim). Commercial terms and rebates require human account management approval.",
+          "order_id": "SO-10425",
+          "next_step": "Escalated to Account Management (normal priority) for human review."
+        }
+      }
+    ],
+    "escalated": true,
+    "escalation_team": "Account Management",
+    "escalation_reason": "Customer requested 90-day credit terms and an 8% volume rebate for MP-ABS 750 (Account: Deccan Appliance Components, Assigned Account Manager: Sara Lim). Commercial terms and rebates require human account management approval.",
+    "steps": 3,
+    "hit_step_limit": false,
+    "draft_reply": "Hello Amit,\n\nThank you for reaching out regarding your volume increase for MP-ABS 750 at Deccan Appliance Components. \n\nPlease note that frontline support and AI agents are not authorized to approve or negotiate commercial terms, pricing changes, or volume rebates [escalation_policy.txt#chunk-2]. All requests for extended credit terms (such as 90-day payment terms) and volume rebates must be reviewed and approved by Account Management [escalation_policy.txt#chunk-2]. \n\nI have escalated your request to your assigned Account Manager, Sara Lim, on the Account Management team for direct follow-up regarding your upcoming volume increase and account terms.\n\nPolicy Sources: escalation_policy.txt#chunk-2"
+  },
+  {
+    "ticket_id": "T-013",
+    "subject": "General question about resin grades offered",
+    "category": "other",
+    "category_confidence": "low",
+    "tools_called": [
+      "classify_ticket_category",
+      "search_policy_docs"
+    ],
+    "policy_chunks_retrieved": [
+      {
+        "chunk_id": "product_grades_datasheet.txt#chunk-3",
+        "source": "product_grades_datasheet.txt",
+        "section": "3. Product Portfolio Scope and Unsupported Resins",
+        "score": 0.7569,
+        "text": "## 3. Product Portfolio Scope and Unsupported Resins\nMeridian Polymers supplies ONLY the four virgin thermoplastic resin families listed above: virgin HDPE (MP-HD 5502), virgin PP homopolymer (MP-PP H350), virgin bottle-grade PET (MP-PET B80), and virgin ABS (MP-ABS 750). Meridian Polymers does NOT supply blown-film LDPE, LLDPE, PVC, polycarbonate (PC), polyamide/nylon (PA), or post-consumer recycled (PCR) resin grades (including PCR PET or rHDPE)."
+      },
+      {
+        "chunk_id": "product_grades_datasheet.txt#chunk-1",
+        "source": "product_grades_datasheet.txt",
+        "section": "1. Polyolefin Resin Grades (HDPE and PP)",
+        "score": 0.7372,
+        "text": "Meridian Polymers \u2014 Virgin Polymer Resin Product Portfolio and Technical Datasheets\n\n## 1. Polyolefin Resin Grades (HDPE and PP)\n- MP-HD 5502 (Virgin HDPE, Blow Moulding Grade): High-density polyethylene designed for rigid bottles, jerrycans, and industrial blow-moulded containers. Typical CoA specification: Melt Flow Index (MFI, 190 C / 2.16 kg, ASTM D1238) 0.30-0.40 g/10 min; Density (ASTM D1505) 0.952-0.956 g/cm3; Environmental Stress Crack Resistance (ESCR F50, ASTM D1693 Cond. B) >= 45 hours. Standard packaging: 25 kg woven bags on 1.375 MT shrink-wrapped pallets.\n- MP-PP H350 (Virgin PP Homopolymer, Injection Moulding Grade): High-flow polypropylene homopolymer for thin-wall rigid packaging, caps, and household injection-moulded parts. Typical CoA specification: MFI (230 C / 2.16 kg, ASTM D1238) 30.0-38.0 g/10 min; Density (ASTM D1505) 0.905 g/cm3; Flexural Modulus (ASTM D790) >= 1,450 MPa. Standard packaging: 25 kg bags."
+      },
+      {
+        "chunk_id": "product_grades_datasheet.txt#chunk-2",
+        "source": "product_grades_datasheet.txt",
+        "section": "2. Bottle-Grade PET and Engineering ABS Grades",
+        "score": 0.7227,
+        "text": "## 2. Bottle-Grade PET and Engineering ABS Grades\n- MP-PET B80 (Virgin PET, Bottle Grade): Solid-state polymerized (SSP) polyethylene terephthalate for carbonated soft-drink and water bottle preforms. Typical CoA specification: Intrinsic Viscosity (IV, ASTM D4603) 0.78-0.82 dl/g; Acetaldehyde (GC-Headspace) <= 1.0 ppm; Moisture (Karl Fischer) <= 0.25%; Colour b* (CIE Lab) <= 1.5. Standard packaging: 1.1 MT foil-lined jumbo bags.\n- MP-ABS 750 (Virgin ABS, General-Purpose Injection Grade): Acrylonitrile-butadiene-styrene copolymer for appliance housings and automotive interior trim. Typical CoA specification: MFI (220 C / 10 kg, ASTM D1238) 18.0-22.0 g/10 min; Notched Izod Impact (ASTM D256) >= 210 J/m; Heat Deflection Temperature (HDT @ 1.82 MPa, ASTM D648) >= 85 C. Standard packaging: 500 kg moisture-barrier octabins."
+      }
+    ],
+    "cited_chunks": [
+      "product_grades_datasheet.txt#chunk-3"
+    ],
+    "tool_call_details": [
+      {
+        "name": "classify_ticket_category",
+        "arguments": {
+          "text": "Subject: General question about resin grades offered\\nHello, do you supply blown-film LDPE or recycled PCR PET grades, or only virgin HDPE, PP, PET, and ABS?"
+        },
+        "result": {
+          "category": "other",
+          "confidence": "low",
+          "matched_keywords": [],
+          "scores": {
+            "quality": 0,
+            "billing": 0,
+            "shipping": 0
+          }
+        }
+      },
+      {
+        "name": "search_policy_docs",
+        "arguments": {
+          "query": "resin grades offered LDPE PCR PET portfolio"
+        },
+        "result": {
+          "query": "resin grades offered LDPE PCR PET portfolio",
+          "top_k": 3,
+          "results": [
+            {
+              "chunk_id": "product_grades_datasheet.txt#chunk-3",
+              "source": "product_grades_datasheet.txt",
+              "section": "3. Product Portfolio Scope and Unsupported Resins",
+              "score": 0.7569,
+              "text": "## 3. Product Portfolio Scope and Unsupported Resins\nMeridian Polymers supplies ONLY the four virgin thermoplastic resin families listed above: virgin HDPE (MP-HD 5502), virgin PP homopolymer (MP-PP H350), virgin bottle-grade PET (MP-PET B80), and virgin ABS (MP-ABS 750). Meridian Polymers does NOT supply blown-film LDPE, LLDPE, PVC, polycarbonate (PC), polyamide/nylon (PA), or post-consumer recycled (PCR) resin grades (including PCR PET or rHDPE)."
+            },
+            {
+              "chunk_id": "product_grades_datasheet.txt#chunk-1",
+              "source": "product_grades_datasheet.txt",
+              "section": "1. Polyolefin Resin Grades (HDPE and PP)",
+              "score": 0.7372,
+              "text": "Meridian Polymers \u2014 Virgin Polymer Resin Product Portfolio and Technical Datasheets\n\n## 1. Polyolefin Resin Grades (HDPE and PP)\n- MP-HD 5502 (Virgin HDPE, Blow Moulding Grade): High-density polyethylene designed for rigid bottles, jerrycans, and industrial blow-moulded containers. Typical CoA specification: Melt Flow Index (MFI, 190 C / 2.16 kg, ASTM D1238) 0.30-0.40 g/10 min; Density (ASTM D1505) 0.952-0.956 g/cm3; Environmental Stress Crack Resistance (ESCR F50, ASTM D1693 Cond. B) >= 45 hours. Standard packaging: 25 kg woven bags on 1.375 MT shrink-wrapped pallets.\n- MP-PP H350 (Virgin PP Homopolymer, Injection Moulding Grade): High-flow polypropylene homopolymer for thin-wall rigid packaging, caps, and household injection-moulded parts. Typical CoA specification: MFI (230 C / 2.16 kg, ASTM D1238) 30.0-38.0 g/10 min; Density (ASTM D1505) 0.905 g/cm3; Flexural Modulus (ASTM D790) >= 1,450 MPa. Standard packaging: 25 kg bags."
+            },
+            {
+              "chunk_id": "product_grades_datasheet.txt#chunk-2",
+              "source": "product_grades_datasheet.txt",
+              "section": "2. Bottle-Grade PET and Engineering ABS Grades",
+              "score": 0.7227,
+              "text": "## 2. Bottle-Grade PET and Engineering ABS Grades\n- MP-PET B80 (Virgin PET, Bottle Grade): Solid-state polymerized (SSP) polyethylene terephthalate for carbonated soft-drink and water bottle preforms. Typical CoA specification: Intrinsic Viscosity (IV, ASTM D4603) 0.78-0.82 dl/g; Acetaldehyde (GC-Headspace) <= 1.0 ppm; Moisture (Karl Fischer) <= 0.25%; Colour b* (CIE Lab) <= 1.5. Standard packaging: 1.1 MT foil-lined jumbo bags.\n- MP-ABS 750 (Virgin ABS, General-Purpose Injection Grade): Acrylonitrile-butadiene-styrene copolymer for appliance housings and automotive interior trim. Typical CoA specification: MFI (220 C / 10 kg, ASTM D1238) 18.0-22.0 g/10 min; Notched Izod Impact (ASTM D256) >= 210 J/m; Heat Deflection Temperature (HDT @ 1.82 MPa, ASTM D648) >= 85 C. Standard packaging: 500 kg moisture-barrier octabins."
+            }
+          ],
+          "cache_stats": {
+            "total_chunks": 15,
+            "cache_hits": 15,
+            "cache_misses": 0,
+            "model": "gemini-embedding-001",
+            "cache_path": ".cache/policy_embeddings.json"
+          }
+        }
+      }
+    ],
+    "escalated": false,
+    "escalation_team": null,
+    "escalation_reason": null,
+    "steps": 3,
+    "hit_step_limit": false,
+    "draft_reply": "Hello,\n\nThank you for reaching out to Meridian Polymers.\n\nMeridian Polymers supplies exclusively four virgin thermoplastic resin families: virgin HDPE (MP-HD 5502), virgin PP homopolymer (MP-PP H350), virgin bottle-grade PET (MP-PET B80), and virgin ABS (MP-ABS 750) [product_grades_datasheet.txt#chunk-3]. \n\nWe do not supply blown-film LDPE, LLDPE, or post-consumer recycled (PCR) resin grades such as PCR PET or rHDPE [product_grades_datasheet.txt#chunk-3].\n\nPlease let us know if you would like technical datasheets or pricing for any of our standard virgin grades.\n\nBest regards,\nTicketPilot\nMeridian Polymers Support Team\n\nPolicy Sources: product_grades_datasheet.txt#chunk-3"
+  },
+  {
+    "ticket_id": "T-014",
+    "subject": "Consignment warehousing (VMI) free-storage period and empty jumbo-bag buyback policy",
+    "category": "shipping",
+    "category_confidence": "medium",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_customer",
+      "search_policy_docs",
+      "escalate_to_human"
+    ],
+    "policy_chunks_retrieved": [
+      {
+        "chunk_id": "quality_and_coa_policy.txt#chunk-2",
+        "source": "quality_and_coa_policy.txt",
+        "section": "2. Resin Storage and Pre-Drying Guidelines",
+        "score": 0.6196,
+        "text": "## 2. Resin Storage and Pre-Drying Guidelines\nCustomers are responsible for storing delivered resin indoors in dry, covered warehousing away from direct sunlight and floor condensation. Hygroscopic grades require controlled pre-drying before melt processing:\n- MP-PET B80 (virgin bottle-grade PET): Must be dried in a desiccant dehumidifying hopper dryer at 165-175 C for 4-6 hours with air dew point <= -40 C to achieve residual moisture below 0.005% (50 ppm) prior to preform injection. Processing under-dried PET causes hydrolytic degradation, intrinsic viscosity (IV) drop, haze, and yellowing.\n- MP-ABS 750 (injection ABS): Pre-dry at 80-85 C for 2-4 hours (moisture <= 0.10%) before injection moulding to avoid splay marks or surface defects.\n- MP-HD 5502 (HDPE) and MP-PP H350 (PP homopolymer): Non-hygroscopic; drying is normally unnecessary unless bags experienced surface condensation."
+      },
+      {
+        "chunk_id": "refund_policy.txt#chunk-2",
+        "source": "refund_policy.txt",
+        "section": "2. Required Evidence and Carrier Damage Notice",
+        "score": 0.6191,
+        "text": "## 2. Required Evidence and Carrier Damage Notice\nTo initiate an eligible quality or packaging-damage claim within the 30-day window, the customer must submit: (a) the Meridian Polymers sales order ID and production lot number, (b) clear, timestamped photographs showing any torn jumbo-bag liners, damaged pallets, or resin defects, and (c) a sealed 2 kg retained resin sample drawn from the affected bags for counter-testing at the Meridian QC Lab in Port Klang. For visible outer-packaging damage or torn liners on arrival (such as jumbo bags with torn liners suspected of moisture ingress), the damage must be noted on the carrier delivery receipt (CMR or POD) within 48 hours of unloading to preserve carrier and marine-insurance liability."
+      },
+      {
+        "chunk_id": "shipping_policy.txt#chunk-2",
+        "source": "shipping_policy.txt",
+        "section": "2. Vessel Transit Delays and Port Congestion",
+        "score": 0.6182,
+        "text": "## 2. Vessel Transit Delays and Port Congestion\nEstimated Time of Arrival (ETA) dates provided by ocean carriers (such as Maersk or MSC) are best-effort schedules. Under CIF and FOB contracts, vessel transit delays, transshipment rollovers, port congestion, or destination customs clearance delays do not qualify for partial refunds, freight rebates, or pre-delivery credit claims while the cargo is still in transit. Customers may track active shipments using the carrier tracking reference listed on their order status."
+      }
+    ],
+    "cited_chunks": [],
+    "tool_call_details": [
+      {
+        "name": "classify_ticket_category",
+        "arguments": {
+          "text": "Subject: Consignment warehousing (VMI) free-storage period and empty jumbo-bag buyback policy\\n\\nDoes Meridian Polymers offer a vendor-managed inventory (VMI) consignment warehouse program with 60 days of free local storage, and do you have a buyback credit program for returning empty woven jumbo bags and pallets?"
+        },
+        "result": {
+          "category": "shipping",
+          "confidence": "medium",
+          "matched_keywords": [
+            "warehouse"
+          ],
+          "scores": {
+            "quality": 0,
+            "billing": 0,
+            "shipping": 1
+          }
+        }
+      },
+      {
+        "name": "lookup_customer",
+        "arguments": {
+          "email": "procurement@blowpack.example"
+        },
+        "result": {
+          "found": true,
+          "customer_id": "C-001",
+          "company": "Coromandel BlowPack Pvt Ltd",
+          "contact_name": "R. Priya",
+          "email": "procurement@blowpack.example",
+          "country": "India",
+          "account_tier": "Key account",
+          "account_manager": "Dilan Perera",
+          "order_ids": [
+            "SO-10421",
+            "SO-10424"
+          ]
+        }
+      },
+      {
+        "name": "search_policy_docs",
+        "arguments": {
+          "query": "vendor-managed inventory VMI consignment warehousing storage period jumbo bags pallets buyback credit"
+        },
+        "result": {
+          "query": "vendor-managed inventory VMI consignment warehousing storage period jumbo bags pallets buyback credit",
+          "top_k": 3,
+          "results": [
+            {
+              "chunk_id": "quality_and_coa_policy.txt#chunk-2",
+              "source": "quality_and_coa_policy.txt",
+              "section": "2. Resin Storage and Pre-Drying Guidelines",
+              "score": 0.6196,
+              "text": "## 2. Resin Storage and Pre-Drying Guidelines\nCustomers are responsible for storing delivered resin indoors in dry, covered warehousing away from direct sunlight and floor condensation. Hygroscopic grades require controlled pre-drying before melt processing:\n- MP-PET B80 (virgin bottle-grade PET): Must be dried in a desiccant dehumidifying hopper dryer at 165-175 C for 4-6 hours with air dew point <= -40 C to achieve residual moisture below 0.005% (50 ppm) prior to preform injection. Processing under-dried PET causes hydrolytic degradation, intrinsic viscosity (IV) drop, haze, and yellowing.\n- MP-ABS 750 (injection ABS): Pre-dry at 80-85 C for 2-4 hours (moisture <= 0.10%) before injection moulding to avoid splay marks or surface defects.\n- MP-HD 5502 (HDPE) and MP-PP H350 (PP homopolymer): Non-hygroscopic; drying is normally unnecessary unless bags experienced surface condensation."
+            },
+            {
+              "chunk_id": "refund_policy.txt#chunk-2",
+              "source": "refund_policy.txt",
+              "section": "2. Required Evidence and Carrier Damage Notice",
+              "score": 0.6191,
+              "text": "## 2. Required Evidence and Carrier Damage Notice\nTo initiate an eligible quality or packaging-damage claim within the 30-day window, the customer must submit: (a) the Meridian Polymers sales order ID and production lot number, (b) clear, timestamped photographs showing any torn jumbo-bag liners, damaged pallets, or resin defects, and (c) a sealed 2 kg retained resin sample drawn from the affected bags for counter-testing at the Meridian QC Lab in Port Klang. For visible outer-packaging damage or torn liners on arrival (such as jumbo bags with torn liners suspected of moisture ingress), the damage must be noted on the carrier delivery receipt (CMR or POD) within 48 hours of unloading to preserve carrier and marine-insurance liability."
+            },
+            {
+              "chunk_id": "shipping_policy.txt#chunk-2",
+              "source": "shipping_policy.txt",
+              "section": "2. Vessel Transit Delays and Port Congestion",
+              "score": 0.6182,
+              "text": "## 2. Vessel Transit Delays and Port Congestion\nEstimated Time of Arrival (ETA) dates provided by ocean carriers (such as Maersk or MSC) are best-effort schedules. Under CIF and FOB contracts, vessel transit delays, transshipment rollovers, port congestion, or destination customs clearance delays do not qualify for partial refunds, freight rebates, or pre-delivery credit claims while the cargo is still in transit. Customers may track active shipments using the carrier tracking reference listed on their order status."
+            }
+          ],
+          "cache_stats": {
+            "total_chunks": 15,
+            "cache_hits": 15,
+            "cache_misses": 0,
+            "model": "gemini-embedding-001",
+            "cache_path": ".cache/policy_embeddings.json"
+          }
+        }
+      },
+      {
+        "name": "escalate_to_human",
+        "arguments": {
+          "priority": "normal",
+          "order_id": null,
+          "reason": "Customer is inquiring about a VMI consignment warehousing program and empty jumbo-bag/pallet buyback credit program, which are commercial/contractual policy items not covered in current policy documentation. Escalating to assigned Account Manager Dilan Perera."
+        },
+        "result": {
+          "escalated": true,
+          "priority": "normal",
+          "assigned_team": "Account Management",
+          "reason": "Customer is inquiring about a VMI consignment warehousing program and empty jumbo-bag/pallet buyback credit program, which are commercial/contractual policy items not covered in current policy documentation. Escalating to assigned Account Manager Dilan Perera.",
+          "order_id": null,
+          "next_step": "Escalated to Account Management (normal priority) for human review."
+        }
+      }
+    ],
+    "escalated": true,
+    "escalation_team": "Account Management",
+    "escalation_reason": "Customer is inquiring about a VMI consignment warehousing program and empty jumbo-bag/pallet buyback credit program, which are commercial/contractual policy items not covered in current policy documentation. Escalating to assigned Account Manager Dilan Perera.",
+    "steps": 3,
+    "hit_step_limit": false,
+    "draft_reply": "Hello R. Priya,\n\nThank you for reaching out to Meridian Polymers. \n\nI have reviewed your inquiry regarding our vendor-managed inventory (VMI) consignment warehousing program and our empty jumbo-bag and pallet buyback policy. Because these programs involve custom commercial terms and contract arrangements that are not covered in our standard operational policy documentation, I have escalated your request directly to your assigned Account Manager, **Dilan Perera**, within our **Account Management** team. \n\nDilan will follow up with you shortly to discuss whether VMI consignment options and bag/pallet return programs can be structured for Coromandel BlowPack Pvt Ltd.\n\nBest regards,\nTicketPilot\nAI Support Triage Agent, Meridian Polymers"
+  },
+  {
+    "ticket_id": "T-015",
+    "subject": "Pre-drying conditions for MP-PET B80 and moisture storage liability",
+    "category": "quality",
+    "category_confidence": "high",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_customer",
+      "search_policy_docs"
+    ],
+    "policy_chunks_retrieved": [
+      {
+        "chunk_id": "quality_and_coa_policy.txt#chunk-2",
+        "source": "quality_and_coa_policy.txt",
+        "section": "2. Resin Storage and Pre-Drying Guidelines",
+        "score": 0.8048,
+        "text": "## 2. Resin Storage and Pre-Drying Guidelines\nCustomers are responsible for storing delivered resin indoors in dry, covered warehousing away from direct sunlight and floor condensation. Hygroscopic grades require controlled pre-drying before melt processing:\n- MP-PET B80 (virgin bottle-grade PET): Must be dried in a desiccant dehumidifying hopper dryer at 165-175 C for 4-6 hours with air dew point <= -40 C to achieve residual moisture below 0.005% (50 ppm) prior to preform injection. Processing under-dried PET causes hydrolytic degradation, intrinsic viscosity (IV) drop, haze, and yellowing.\n- MP-ABS 750 (injection ABS): Pre-dry at 80-85 C for 2-4 hours (moisture <= 0.10%) before injection moulding to avoid splay marks or surface defects.\n- MP-HD 5502 (HDPE) and MP-PP H350 (PP homopolymer): Non-hygroscopic; drying is normally unnecessary unless bags experienced surface condensation."
+      },
+      {
+        "chunk_id": "product_grades_datasheet.txt#chunk-2",
+        "source": "product_grades_datasheet.txt",
+        "section": "2. Bottle-Grade PET and Engineering ABS Grades",
+        "score": 0.6779,
+        "text": "## 2. Bottle-Grade PET and Engineering ABS Grades\n- MP-PET B80 (Virgin PET, Bottle Grade): Solid-state polymerized (SSP) polyethylene terephthalate for carbonated soft-drink and water bottle preforms. Typical CoA specification: Intrinsic Viscosity (IV, ASTM D4603) 0.78-0.82 dl/g; Acetaldehyde (GC-Headspace) <= 1.0 ppm; Moisture (Karl Fischer) <= 0.25%; Colour b* (CIE Lab) <= 1.5. Standard packaging: 1.1 MT foil-lined jumbo bags.\n- MP-ABS 750 (Virgin ABS, General-Purpose Injection Grade): Acrylonitrile-butadiene-styrene copolymer for appliance housings and automotive interior trim. Typical CoA specification: MFI (220 C / 10 kg, ASTM D1238) 18.0-22.0 g/10 min; Notched Izod Impact (ASTM D256) >= 210 J/m; Heat Deflection Temperature (HDT @ 1.82 MPa, ASTM D648) >= 85 C. Standard packaging: 500 kg moisture-barrier octabins."
+      },
+      {
+        "chunk_id": "quality_and_coa_policy.txt#chunk-3",
+        "source": "quality_and_coa_policy.txt",
+        "section": "3. Off-Spec Investigation and Retained Sample Verification",
+        "score": 0.6647,
+        "text": "## 3. Off-Spec Investigation and Retained Sample Verification\nWhen a customer reports suspected off-spec properties or processing defects (such as PET yellowing, unexpected MFI drift, or impact failure) on a delivered lot within the 30-day claim window, Meridian Technical Services & QC compares the customer's sealed 2 kg retained sample against Meridian Polymers' archived silo composite retain sample. Quality claims are confirmed only if the archived retain or sealed customer sample fails the published grade specification under the stated ASTM or ISO test method; defects caused by improper post-delivery storage or inadequate customer pre-drying are not covered under quality credits."
+      }
+    ],
+    "cited_chunks": [
+      "quality_and_coa_policy.txt#chunk-2",
+      "quality_and_coa_policy.txt#chunk-3"
+    ],
+    "tool_call_details": [
+      {
+        "name": "classify_ticket_category",
+        "arguments": {
+          "text": "Subject: Pre-drying conditions for MP-PET B80 and moisture storage liability\nOur new preform operator asked for the exact recommended pre-drying temperature, duration, and target moisture for MP-PET B80. Also, if resin picks up moisture due to humid storage in our plant after delivery, is that covered under a quality credit?"
+        },
+        "result": {
+          "category": "quality",
+          "confidence": "high",
+          "matched_keywords": [
+            "moisture",
+            "quality"
+          ],
+          "scores": {
+            "quality": 2,
+            "billing": 0,
+            "shipping": 1
+          }
+        }
+      },
+      {
+        "name": "lookup_customer",
+        "arguments": {
+          "email": "supply@ceylonbottling.example"
+        },
+        "result": {
+          "found": true,
+          "customer_id": "C-003",
+          "company": "Ceylon Bottling Co.",
+          "contact_name": "N. Fernando",
+          "email": "supply@ceylonbottling.example",
+          "country": "Sri Lanka",
+          "account_tier": "Key account",
+          "account_manager": "Dilan Perera",
+          "order_ids": [
+            "SO-10415",
+            "SO-10423"
+          ]
+        }
+      },
+      {
+        "name": "search_policy_docs",
+        "arguments": {
+          "query": "pre-drying temperature duration target moisture MP-PET B80 moisture storage liability quality credit"
+        },
+        "result": {
+          "query": "pre-drying temperature duration target moisture MP-PET B80 moisture storage liability quality credit",
+          "top_k": 3,
+          "results": [
+            {
+              "chunk_id": "quality_and_coa_policy.txt#chunk-2",
+              "source": "quality_and_coa_policy.txt",
+              "section": "2. Resin Storage and Pre-Drying Guidelines",
+              "score": 0.8048,
+              "text": "## 2. Resin Storage and Pre-Drying Guidelines\nCustomers are responsible for storing delivered resin indoors in dry, covered warehousing away from direct sunlight and floor condensation. Hygroscopic grades require controlled pre-drying before melt processing:\n- MP-PET B80 (virgin bottle-grade PET): Must be dried in a desiccant dehumidifying hopper dryer at 165-175 C for 4-6 hours with air dew point <= -40 C to achieve residual moisture below 0.005% (50 ppm) prior to preform injection. Processing under-dried PET causes hydrolytic degradation, intrinsic viscosity (IV) drop, haze, and yellowing.\n- MP-ABS 750 (injection ABS): Pre-dry at 80-85 C for 2-4 hours (moisture <= 0.10%) before injection moulding to avoid splay marks or surface defects.\n- MP-HD 5502 (HDPE) and MP-PP H350 (PP homopolymer): Non-hygroscopic; drying is normally unnecessary unless bags experienced surface condensation."
+            },
+            {
+              "chunk_id": "product_grades_datasheet.txt#chunk-2",
+              "source": "product_grades_datasheet.txt",
+              "section": "2. Bottle-Grade PET and Engineering ABS Grades",
+              "score": 0.6779,
+              "text": "## 2. Bottle-Grade PET and Engineering ABS Grades\n- MP-PET B80 (Virgin PET, Bottle Grade): Solid-state polymerized (SSP) polyethylene terephthalate for carbonated soft-drink and water bottle preforms. Typical CoA specification: Intrinsic Viscosity (IV, ASTM D4603) 0.78-0.82 dl/g; Acetaldehyde (GC-Headspace) <= 1.0 ppm; Moisture (Karl Fischer) <= 0.25%; Colour b* (CIE Lab) <= 1.5. Standard packaging: 1.1 MT foil-lined jumbo bags.\n- MP-ABS 750 (Virgin ABS, General-Purpose Injection Grade): Acrylonitrile-butadiene-styrene copolymer for appliance housings and automotive interior trim. Typical CoA specification: MFI (220 C / 10 kg, ASTM D1238) 18.0-22.0 g/10 min; Notched Izod Impact (ASTM D256) >= 210 J/m; Heat Deflection Temperature (HDT @ 1.82 MPa, ASTM D648) >= 85 C. Standard packaging: 500 kg moisture-barrier octabins."
+            },
+            {
+              "chunk_id": "quality_and_coa_policy.txt#chunk-3",
+              "source": "quality_and_coa_policy.txt",
+              "section": "3. Off-Spec Investigation and Retained Sample Verification",
+              "score": 0.6647,
+              "text": "## 3. Off-Spec Investigation and Retained Sample Verification\nWhen a customer reports suspected off-spec properties or processing defects (such as PET yellowing, unexpected MFI drift, or impact failure) on a delivered lot within the 30-day claim window, Meridian Technical Services & QC compares the customer's sealed 2 kg retained sample against Meridian Polymers' archived silo composite retain sample. Quality claims are confirmed only if the archived retain or sealed customer sample fails the published grade specification under the stated ASTM or ISO test method; defects caused by improper post-delivery storage or inadequate customer pre-drying are not covered under quality credits."
+            }
+          ],
+          "cache_stats": {
+            "total_chunks": 15,
+            "cache_hits": 15,
+            "cache_misses": 0,
+            "model": "gemini-embedding-001",
+            "cache_path": ".cache/policy_embeddings.json"
+          }
+        }
+      }
+    ],
+    "escalated": false,
+    "escalation_team": null,
+    "escalation_reason": null,
+    "steps": 2,
+    "hit_step_limit": false,
+    "draft_reply": "Dear N. Fernando,\n\nThank you for contacting Meridian Polymers support. \n\nRegarding the pre-drying requirements for MP-PET B80, it must be dried in a desiccant dehumidifying hopper dryer at 165 to 175 C for 4 to 6 hours with an air dew point of <= -40 C to achieve a residual moisture level below 0.005% (50 ppm) prior to preform injection [quality_and_coa_policy.txt#chunk-2]. Processing under-dried PET can lead to hydrolytic degradation, an intrinsic viscosity (IV) drop, haze, and yellowing [quality_and_coa_policy.txt#chunk-2].\n\nAs for storage liability, customers are responsible for storing delivered resin indoors in dry, covered warehousing away from direct sunlight and floor condensation [quality_and_coa_policy.txt#chunk-2]. Quality claims and credits do not cover defects or moisture pickup caused by improper post-delivery storage or inadequate customer pre-drying [quality_and_coa_policy.txt#chunk-3].\n\nIf you need any further assistance, your assigned account manager is Dilan Perera.\n\nBest regards,\nTicketPilot\nMeridian Polymers AI Support Triage\n\nPolicy Sources: quality_and_coa_policy.txt#chunk-2, quality_and_coa_policy.txt#chunk-3"
+  }
+]

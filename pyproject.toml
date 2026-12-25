@@ -7,6 +7,8 @@ name = "ticketpilot"
 version = "0.1.0"
 description = "AI support-ticket triage agent for a (fictional) B2B polymer resin supplier"
 readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Abinayan Anantharuban" }]
 requires-python = ">=3.10"
 dependencies = [
     "openai>=1.30",       # standard chat-completions client; talks to Gemini's OpenAI-compatible endpoint
@@ -15,6 +17,12 @@ dependencies = [
     "fastapi>=0.115",     # lightweight HTTP API wrapping triage_ticket
     "uvicorn>=0.30",      # ASGI server for running the FastAPI app locally
 ]
+
+[project.urls]
+Homepage = "https://github.com/abinayan-a7/TicketPilot"
+Demo = "https://ticketpilot.abi-builds.workers.dev/"
+Repository = "https://github.com/abinayan-a7/TicketPilot"
+Issues = "https://github.com/abinayan-a7/TicketPilot/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "httpx>=0.27"]
